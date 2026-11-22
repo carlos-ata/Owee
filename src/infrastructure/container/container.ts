@@ -19,6 +19,7 @@ import DebtCancelUseCase from "#modules/debt/application/use-cases/debt-cancel.u
 import DebtConfirmUseCase from "#modules/debt/application/use-cases/debt-confirm.use-case.js";
 import BalanceGetUseCase from "#modules/balance/application/use-cases/balance-get.use-case.js";
 import CounterpartyBalanceGetUseCase from "#modules/balance/application/use-cases/counterparty-balance-get.use-case.js";
+import CounterpartyBalanceDetailGetUseCase from "#modules/balance/application/use-cases/counterparty-balance-detail-get.use-case.js";
 
 import ExpressAuthController from "#modules/auth/infrastructure/http/auth.controller.js";
 import ExpressDebtController from "#modules/debt/infrastructure/http/debt.controller.js";
@@ -40,6 +41,7 @@ interface Cradle {
   debtConfirmUseCase: DebtConfirmUseCase;
   balanceGetUseCase: BalanceGetUseCase;
   counterpartyBalanceGetUseCase: CounterpartyBalanceGetUseCase;
+  counterpartyBalanceDetailGetUseCase: CounterpartyBalanceDetailGetUseCase;
 
   authController: ExpressAuthController;
   debtController: ExpressDebtController;
@@ -69,6 +71,9 @@ container.register({
   balanceGetUseCase: asClass(BalanceGetUseCase).singleton(),
   counterpartyBalanceGetUseCase: asClass(
     CounterpartyBalanceGetUseCase,
+  ).singleton(),
+  counterpartyBalanceDetailGetUseCase: asClass(
+    CounterpartyBalanceDetailGetUseCase,
   ).singleton(),
 
   authController: asClass(ExpressAuthController).singleton(),

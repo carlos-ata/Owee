@@ -3,11 +3,14 @@ import type { IBalanceRepository } from "#balance/domain/repositories/balance.re
 
 import { error } from "#domain/errors/app-error.js";
 
+import { DebtType } from "#debt/domain/entities/debt.entity.js";
 import type { Balance } from "#balance/domain/entities/balance.entity.js";
 import type { CounterpartyBalance } from "#balance/domain/entities/counterparty-balance.entity.js";
+import type { CounterpartyBalanceDetail } from "#balance/domain/entities/counterparty-balance-detail.entity.js";
 
 import { balanceToDomainMapper } from "#balance/infrastructure/repositories/mappers/balance-to-domain.mapper.js";
 import { counterpartyBalanceToDomainMapper } from "#balance/infrastructure/repositories/mappers/counterparty-balance-to-domain.mapper.js";
+import { counterpartyBalanceDetailToDomainMapper } from "#balance/infrastructure/repositories/mappers/counterparty-balance-detail-to-domain.mapper.js";
 
 interface Deps {
   db: typeof DbInstance;
@@ -126,5 +129,81 @@ export default class PgSqlBalanceRepository implements IBalanceRepository {
     const rows = await this.db.runtime().query(query);
 
     return counterpartyBalanceToDomainMapper(rows);
+  }
+
+  async getBalanceDetailByPerson(
+    userId: string,
+    partyId: string,
+    type: DebtType,
+  ): Promise<CounterpartyBalanceDetail> {
+    let creditorId: string;
+    let debtorId: string;
+
+    if (type === DebtType.PAYABLE) {
+      creditorId = partyId;
+      debtorId = userId;
+    } else if (type === DebtType.RECEIVABLE) {
+      creditorId = userId;
+      debtorId = partyId;
+    } else {
+      throw error.badRequest("Tipo de deuda invalido");
+    }
+
+    const debtsQuery = this.db.raw.sql`
+    SELECT
+        d.id,
+        d.description,
+        d.amount,
+        d.created_at,
+        COALESCE(SUM(pd.amount), 0) AS paid_amount,
+        d.amount - COALESCE(SUM(pd.amount), 0) AS remaining_amount
+    FROM public.debt d
+    LEFT JOIN (
+        public.payment_detail pd
+        JOIN public.payment p
+            ON p.id = pd.payment_id AND p.is_confirmed = true
+    ) ON pd.debt_id = d.id
+    WHERE d.is_confirmed = true
+      AND d.is_settled = false
+      AND d.creditor_id = ${creditorId}
+      AND d.debtor_id = ${debtorId}
+    GROUP BY d.id
+  `
+      .returnsRow({
+        id: "pg/int@1",
+        description: "pg/text@1",
+        amount: "pg/numeric@1",
+        created_at: "pg/date-string@1",
+        paid_amount: "pg/numeric@1",
+        remaining_amount: "pg/numeric@1",
+      })
+      .build();
+
+    const paymentsQuery = this.db.raw.sql`
+    SELECT pd.id, pd.payment_id, pd.debt_id, pd.amount, p.created_at
+    FROM public.payment_detail pd
+    JOIN public.payment p ON p.id = pd.payment_id
+    JOIN public.debt d ON d.id = pd.debt_id
+    WHERE p.is_confirmed = true
+      AND d.is_confirmed = true
+      AND d.is_settled = false
+      AND d.creditor_id = ${creditorId}
+      AND d.debtor_id = ${debtorId}
+  `
+      .returnsRow({
+        id: "pg/int@1",
+        payment_id: "pg/int@1",
+        debt_id: "pg/int@1",
+        amount: "pg/numeric@1",
+        created_at: "pg/date-string@1",
+      })
+      .build();
+
+    const [debtRows, paymentRows] = await Promise.all([
+      this.db.runtime().query(debtsQuery),
+      this.db.runtime().query(paymentsQuery),
+    ]);
+
+    return counterpartyBalanceDetailToDomainMapper(debtRows, paymentRows);
   }
 }
