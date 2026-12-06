@@ -152,3 +152,34 @@ model PaymentDetail {
 
   @@map("payment_detail")
 }
+
+model ConfirmedPayment {
+  id                  Int      @id
+  paymentDetailId     Int      @map("payment_detail_id")
+  debtId              Int      @map("debt_id")
+  createdAt           DateTime @map("created_at")
+  amount              Decimal
+  paymentDetailAmount Decimal  @map("payment_detail_amount")
+
+  @@map("v_confirmed_payment")
+  @@control(observed)
+}
+
+model DebtBalance {
+  id               Int      @id
+  amount           Decimal
+  createdAt        DateTime @map("created_at")
+  creatorId        String   @map("creator_id")
+  creditorId       String   @map("creditor_id")
+  debtorId         String   @map("debtor_id")
+  description      String?
+  isConfirmed      Boolean  @map("is_confirmed")
+  isSettled        Boolean  @map("is_settled")
+  reconciledIntoId Int?     @map("reconciled_into_id")
+  status           String
+  updatedAt        DateTime @map("updated_at")
+  totalPaid        Decimal  @map("total_paid")
+
+  @@map("v_debt_balance")
+  @@control(observed)
+}

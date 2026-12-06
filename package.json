@@ -57,6 +57,7 @@
     "#modules/*": "./src/modules/*",
     "#auth/*": "./src/modules/auth/*",
     "#debt/*": "./src/modules/debt/*",
-    "#balance/*": "./src/modules/balance/*"
+    "#balance/*": "./src/modules/balance/*",
+    "#payment/*": "./src/modules/payment/*"
   }
 }

@@ -28,42 +28,29 @@ export default class PgSqlBalanceRepository implements IBalanceRepository {
       SELECT
           COALESCE(SUM(
               CASE
-                  WHEN d.creditor_id = ${userId}
-                  THEN d.amount - COALESCE(pd.total_paid, 0)
+                  WHEN vdb.creditor_id = ${userId}
+                  THEN vdb.amount - COALESCE(vdb.total_paid, 0)
                   ELSE 0
               END
           ), 0) AS receivable_amount,
-      
-          COUNT(DISTINCT d.debtor_id) FILTER (
-              WHERE d.creditor_id = ${userId}
-                AND d.debtor_id IS NOT NULL
-          ) AS receivable_count,
-      
+          COUNT(DISTINCT vdb.debtor_id) FILTER (
+              WHERE vdb.creditor_id = ${userId}
+                AND vdb.debtor_id IS NOT NULL
+          ) AS receivable_count,      
           COALESCE(SUM(
               CASE
-                  WHEN d.debtor_id = ${userId}
-                  THEN d.amount - COALESCE(pd.total_paid, 0)
+                  WHEN vdb.debtor_id = ${userId}
+                  THEN vdb.amount - COALESCE(vdb.total_paid, 0)
                   ELSE 0
               END
-          ), 0) AS payable_amount,
-      
-          COUNT(DISTINCT d.creditor_id) FILTER (
-              WHERE d.debtor_id = ${userId}
-                AND d.creditor_id IS NOT NULL
+          ), 0) AS payable_amount,      
+          COUNT(DISTINCT vdb.creditor_id) FILTER (
+              WHERE vdb.debtor_id = ${userId}
+                AND vdb.creditor_id IS NOT NULL
           ) AS payable_count
-      
-      FROM public.debt d
-      LEFT JOIN (
-          SELECT
-              debt_id,
-              SUM(amount) AS total_paid
-          FROM public.payment_detail
-          GROUP BY debt_id
-      ) pd ON pd.debt_id = d.id
-      
+      FROM public.v_debt_balance vdb
       WHERE
-          (d.creditor_id = ${userId} OR d.debtor_id = ${userId})
-          AND d.is_settled = false;
+          (vdb.creditor_id = ${userId} OR vdb.debtor_id = ${userId});
     `
       .returnsRow({
         receivable_amount: "pg/numeric@1",
@@ -89,32 +76,24 @@ export default class PgSqlBalanceRepository implements IBalanceRepository {
         END AS person_name,
         COALESCE(SUM(
           CASE
-            WHEN d.creditor_id = ${userId}
-            THEN d.amount - COALESCE(pd.total_paid, 0)
+            WHEN vdb.creditor_id = ${userId}
+            THEN vdb.amount - COALESCE(vdb.total_paid, 0)
             ELSE 0
           END
         ), 0) AS receivable_amount,
         COALESCE(SUM(
           CASE
-            WHEN d.debtor_id = ${userId}
-            THEN d.amount - COALESCE(pd.total_paid, 0)
+            WHEN vdb.debtor_id = ${userId}
+            THEN vdb.amount - COALESCE(vdb.total_paid, 0)
             ELSE 0
           END
         ), 0) AS payable_amount,
-        STRING_AGG(DISTINCT d.description, ',') AS concepts
-      FROM public.debt d
+        STRING_AGG(DISTINCT vdb.description, ',') AS concepts
+      FROM public.v_debt_balance vdb
       LEFT JOIN public.user u 
-        ON (d.creditor_id = u.id OR d.debtor_id = u.id) AND u.id != ${userId}
-      LEFT JOIN (
-        SELECT
-          debt_id,
-          SUM(amount) AS total_paid
-        FROM public.payment_detail
-        GROUP BY debt_id
-      ) pd ON pd.debt_id = d.id
+        ON (vdb.creditor_id = u.id OR vdb.debtor_id = u.id) AND u.id != ${userId}
       WHERE
-        (d.creditor_id = ${userId} OR d.debtor_id = ${userId})
-        AND d.is_settled = false
+        (vdb.creditor_id = ${userId} OR vdb.debtor_id = ${userId})
       GROUP BY u.id
     `
       .returnsRow({
@@ -150,25 +129,26 @@ export default class PgSqlBalanceRepository implements IBalanceRepository {
     }
 
     const debtsQuery = this.db.raw.sql`
-    SELECT
-        d.id,
-        d.description,
-        d.amount,
-        d.created_at,
-        COALESCE(SUM(pd.amount), 0) AS paid_amount,
-        d.amount - COALESCE(SUM(pd.amount), 0) AS remaining_amount
-    FROM public.debt d
-    LEFT JOIN (
-        public.payment_detail pd
-        JOIN public.payment p
-            ON p.id = pd.payment_id AND p.is_confirmed = true
-    ) ON pd.debt_id = d.id
-    WHERE d.is_confirmed = true
-      AND d.is_settled = false
-      AND d.creditor_id = ${creditorId}
-      AND d.debtor_id = ${debtorId}
-    GROUP BY d.id
-  `
+      SELECT
+          vdb.id,
+          vdb.description,
+          vdb.amount,
+          vdb.created_at,
+          COALESCE(SUM(vdb.total_paid), 0) AS paid_amount,
+          vdb.amount - COALESCE(SUM(vdb.total_paid), 0) AS remaining_amount
+      FROM public.v_debt_balance vdb
+      WHERE
+          vdb.is_confirmed = TRUE
+          AND vdb.is_settled = FALSE
+          AND vdb.creditor_id = ${creditorId}
+          AND vdb.debtor_id = ${debtorId}
+      GROUP BY 
+        vdb.id,
+        vdb.description,
+        vdb.amount,
+        vdb.created_at,
+        vdb.amount;
+    `
       .returnsRow({
         id: "pg/int@1",
         description: "pg/text@1",
@@ -179,17 +159,19 @@ export default class PgSqlBalanceRepository implements IBalanceRepository {
       })
       .build();
 
-    const paymentsQuery = this.db.raw.sql`
-    SELECT pd.id, pd.payment_id, pd.debt_id, pd.amount, p.created_at
-    FROM public.payment_detail pd
-    JOIN public.payment p ON p.id = pd.payment_id
-    JOIN public.debt d ON d.id = pd.debt_id
-    WHERE p.is_confirmed = true
-      AND d.is_confirmed = true
-      AND d.is_settled = false
-      AND d.creditor_id = ${creditorId}
-      AND d.debtor_id = ${debtorId}
-  `
+    const paymentsDetailQuery = this.db.raw.sql`
+        SELECT        
+            vcp.payment_detail_id,
+            vcp.id,
+            vcp.debt_id,
+            vcp.payment_detail_amount,
+            vdb.created_at
+        FROM public.v_debt_balance vdb
+        JOIN public.v_confirmed_payment vcp ON vdb.id = vcp.debt_id
+        WHERE            
+            vdb.creditor_id = ${creditorId} AND
+            vdb.debtor_id = ${debtorId} 
+      `
       .returnsRow({
         id: "pg/int@1",
         payment_id: "pg/int@1",
@@ -199,11 +181,11 @@ export default class PgSqlBalanceRepository implements IBalanceRepository {
       })
       .build();
 
-    const [debtRows, paymentRows] = await Promise.all([
+    const [debtRows, paymentDetailRows] = await Promise.all([
       this.db.runtime().query(debtsQuery),
-      this.db.runtime().query(paymentsQuery),
+      this.db.runtime().query(paymentsDetailQuery),
     ]);
 
-    return counterpartyBalanceDetailToDomainMapper(debtRows, paymentRows);
+    return counterpartyBalanceDetailToDomainMapper(debtRows, paymentDetailRows);
   }
 }

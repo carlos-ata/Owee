@@ -3,7 +3,10 @@ import { Router } from "express";
 import { authenticate } from "#infrastructure/middleware/auth.js";
 import validation from "#infrastructure/middleware/validation.js";
 
-import { counterpartyBalanceDetailGetSchema } from "#balance/infrastructure/http/schemas/counterparty-balance-detail-get.schema.js";
+import {
+  counterpartyBalanceDetailGetSchema,
+  partyIdSchema,
+} from "#balance/infrastructure/http/schemas/counterparty-balance-detail-get.schema.js";
 
 import type ExpressBalanceController from "#balance/infrastructure/http/balance.controller.js";
 
@@ -74,7 +77,7 @@ export default function createBalanceRouter(
 
   /**
    * @openapi
-   * /balance/counterpartie/detail:
+   * /balance/counterpartie/{partyId}:
    *   get:
    *     tags: [Balance]
    *     summary: Obtener el detalle del saldo del usuario autenticado con una contraparte
@@ -86,7 +89,7 @@ export default function createBalanceRouter(
    *     security:
    *       - cookieAuth: []
    *     parameters:
-   *       - in: query
+   *       - in: path
    *         name: partyId
    *         required: true
    *         schema:
@@ -111,8 +114,9 @@ export default function createBalanceRouter(
    *         $ref: '#/components/responses/Unauthorized'
    */
   router.get(
-    "/counterpartie/detail",
+    "/counterpartie/:partyId",
     authenticate,
+    validation({ params: partyIdSchema }),
     validation({ query: counterpartyBalanceDetailGetSchema }),
     controller.getBalanceDetailByPerson,
   );

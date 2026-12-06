@@ -6,7 +6,10 @@ import type { Request, Response, NextFunction } from "express";
 import { balanceGetToResponseDto } from "#balance/infrastructure/http/dto/balance-get-response.dto.js";
 import { counterpartyBalanceGetToResponseDto } from "#balance/infrastructure/http/dto/counterparty-balance-get-response.dto.js";
 import { counterpartyBalanceDetailGetToDomainMapper } from "#balance/infrastructure/http/mappers/counterparty-balance-detail-get-to-domain.mapper.js";
-import type { CounterpartyBalanceDetailGetSchema } from "#balance/infrastructure/http/schemas/counterparty-balance-detail-get.schema.js";
+import type {
+  CounterpartyBalanceDetailGetSchema,
+  PartyIdSchema,
+} from "#balance/infrastructure/http/schemas/counterparty-balance-detail-get.schema.js";
 
 interface Deps {
   balanceGetUseCase: BalanceGetUseCase;
@@ -50,7 +53,12 @@ export default class BalanceController {
   };
 
   getBalanceDetailByPerson = async (
-    req: Request,
+    req: Request<
+      PartyIdSchema,
+      unknown,
+      unknown,
+      CounterpartyBalanceDetailGetSchema
+    >,
     res: Response,
     next: NextFunction,
   ) => {
@@ -58,9 +66,10 @@ export default class BalanceController {
       const counterpartyBalanceDetail =
         await this.counterpartyBalanceDetailGetUseCase.execute(
           res.locals.user,
-          counterpartyBalanceDetailGetToDomainMapper(
-            req.query as CounterpartyBalanceDetailGetSchema,
-          ),
+          counterpartyBalanceDetailGetToDomainMapper({
+            ...req.params,
+            ...req.query,
+          }),
         );
       res.success(counterpartyBalanceDetail);
     } catch (error) {
