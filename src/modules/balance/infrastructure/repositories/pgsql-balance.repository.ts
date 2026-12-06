@@ -188,4 +188,47 @@ export default class PgSqlBalanceRepository implements IBalanceRepository {
 
     return counterpartyBalanceDetailToDomainMapper(debtRows, paymentDetailRows);
   }
+
+  async getUnifiedBalanceByPerson(
+    userId: string,
+    partyId: string,
+  ): Promise<CounterpartyBalanceDetail> {
+    const debtsQuery = this.db.raw.sql`
+      SELECT
+          vdb.id,
+          vdb.description,
+          vdb.amount,
+          vdb.created_at,
+          COALESCE(SUM(vdb.total_paid), 0) AS paid_amount,
+          vdb.amount - COALESCE(SUM(vdb.total_paid), 0) AS remaining_amount
+      FROM public.v_debt_balance vdb
+      WHERE
+          vdb.is_confirmed = TRUE
+          AND vdb.is_settled = FALSE            
+          AND (
+            (vdb.creditor_id = ${userId} AND vdb.debtor_id = ${partyId})
+            OR 
+            (vdb.creditor_id = ${partyId} AND vdb.debtor_id = ${userId})
+          )
+      GROUP BY 
+        vdb.id,
+        vdb.description,
+        vdb.amount,
+        vdb.created_at,
+        vdb.amount;
+    `
+      .returnsRow({
+        id: "pg/int@1",
+        description: "pg/text@1",
+        amount: "pg/numeric@1",
+        created_at: "pg/date-string@1",
+        paid_amount: "pg/numeric@1",
+        remaining_amount: "pg/numeric@1",
+      })
+      .build();
+
+    const debtRows = await this.db.runtime().query(debtsQuery);
+
+    return counterpartyBalanceDetailToDomainMapper(debtRows, []);
+  }
 }

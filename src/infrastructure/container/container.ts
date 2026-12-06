@@ -21,6 +21,7 @@ import BalanceGetUseCase from "#balance/application/use-cases/balance-get.use-ca
 import CounterpartyBalanceGetUseCase from "#balance/application/use-cases/counterparty-balance-get.use-case.js";
 import CounterpartyBalanceDetailGetUseCase from "#balance/application/use-cases/counterparty-balance-detail-get.use-case.js";
 import PaymentsSummaryGetUseCase from "#payment/application/use-cases/payments-summary-get.use-case.js";
+import UnifiedBalanceGetUseCase from "#payment/application/use-cases/unified-balance-get.use-case.js";
 
 import ExpressAuthController from "#auth/infrastructure/http/auth.controller.js";
 import ExpressDebtController from "#debt/infrastructure/http/debt.controller.js";
@@ -45,6 +46,7 @@ interface Cradle {
   counterpartyBalanceGetUseCase: CounterpartyBalanceGetUseCase;
   counterpartyBalanceDetailGetUseCase: CounterpartyBalanceDetailGetUseCase;
   paymentsSummaryGetUseCase: PaymentsSummaryGetUseCase;
+  unifiedBalanceGetUseCase: UnifiedBalanceGetUseCase;
 
   authController: ExpressAuthController;
   debtController: ExpressDebtController;
@@ -80,6 +82,7 @@ container.register({
     CounterpartyBalanceDetailGetUseCase,
   ).singleton(),
   paymentsSummaryGetUseCase: asClass(PaymentsSummaryGetUseCase).singleton(),
+  unifiedBalanceGetUseCase: asClass(UnifiedBalanceGetUseCase).singleton(),
 
   authController: asClass(ExpressAuthController).singleton(),
   debtController: asClass(ExpressDebtController).singleton(),

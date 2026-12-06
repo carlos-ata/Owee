@@ -53,5 +53,48 @@ export default function createPaymentRouter(
     controller.getPaymentsSummary,
   );
 
+  /**
+   * @openapi
+   * /payment/counterpartie/{partyId}/unified:
+   *   get:
+   *     tags: [Payment]
+   *     summary: Obtener el saldo unificado de deudas con una contraparte
+   *     description: >
+   *       Devuelve el monto total pendiente (`outstandingAmount`) y los conceptos de
+   *       deuda activos y confirmados entre el usuario autenticado y `partyId`,
+   *       combinando ambos sentidos de la deuda (lo que el usuario debe y lo que le
+   *       deben).
+   *     security:
+   *       - cookieAuth: []
+   *     parameters:
+   *       - in: path
+   *         name: partyId
+   *         required: true
+   *         schema:
+   *           type: string
+   *     responses:
+   *       200:
+   *         description: Saldo unificado calculado
+   *         content:
+   *           application/json:
+   *             schema:
+   *               allOf:
+   *                 - $ref: '#/components/schemas/ApiSuccess'
+   *                 - type: object
+   *                   properties:
+   *                     data:
+   *                       $ref: '#/components/schemas/PaymentSummaryResponse'
+   *       400:
+   *         $ref: '#/components/responses/ValidationFailed'
+   *       401:
+   *         $ref: '#/components/responses/Unauthorized'
+   */
+  router.get(
+    "/counterpartie/:partyId/unified",
+    authenticate,
+    validation({ params: partyIdSchema }),
+    controller.getUnifiedBalance,
+  );
+
   return router;
 }
