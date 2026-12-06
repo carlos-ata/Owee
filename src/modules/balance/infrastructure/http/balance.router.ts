@@ -3,10 +3,8 @@ import { Router } from "express";
 import { authenticate } from "#infrastructure/middleware/auth.js";
 import validation from "#infrastructure/middleware/validation.js";
 
-import {
-  counterpartyBalanceDetailGetSchema,
-  partyIdSchema,
-} from "#balance/infrastructure/http/schemas/counterparty-balance-detail-get.schema.js";
+import { counterpartyBalanceDetailGetSchema } from "#balance/infrastructure/http/schemas/counterparty-balance-detail-get.schema.js";
+import { partyIdSchema } from "#infrastructure/http/schemas/party-id.schema.js";
 
 import type ExpressBalanceController from "#balance/infrastructure/http/balance.controller.js";
 

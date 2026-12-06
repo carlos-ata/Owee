@@ -2,28 +2,30 @@ import { createContainer, InjectionMode, asValue, asClass } from "awilix";
 import { auth } from "#infrastructure/auth/auth.js";
 import { db } from "#prisma/db.js";
 
-import type { IAuthRepository } from "#modules/auth/domain/repositories/auth.repository.js";
-import type { IDebtRepository } from "#modules/debt/domain/repositories/debt.repository.js";
+import type { IAuthRepository } from "#auth/domain/repositories/auth.repository.js";
+import type { IDebtRepository } from "#debt/domain/repositories/debt.repository.js";
 import type { IBalanceRepository } from "#balance/domain/repositories/balance.repository.js";
 
 import PgSqlAuthRepository from "#auth/infrastructure/repositories/pgsql-auth.repository.js";
 import PgSqlDebtRepository from "#debt/infrastructure/repositories/pgsql-debt.repository.js";
 import PgSqlBalanceRepository from "#balance/infrastructure/repositories/pgsql-balance.repository.js";
 
-import SignUpEmailUseCase from "#modules/auth/application/use-cases/sign-up-email.use-case.js";
-import SignInEmailUseCase from "#modules/auth/application/use-cases/sign-in-email.use-case.js";
-import SignOutUseCase from "#modules/auth/application/use-cases/sign-out-email.use-case.js";
-import GetSessionUseCase from "#modules/auth/application/use-cases/get-session.use-case.js";
-import DebtCreateUseCase from "#modules/debt/application/use-cases/debt-create.use-case.js";
-import DebtCancelUseCase from "#modules/debt/application/use-cases/debt-cancel.use-case.js";
-import DebtConfirmUseCase from "#modules/debt/application/use-cases/debt-confirm.use-case.js";
-import BalanceGetUseCase from "#modules/balance/application/use-cases/balance-get.use-case.js";
-import CounterpartyBalanceGetUseCase from "#modules/balance/application/use-cases/counterparty-balance-get.use-case.js";
-import CounterpartyBalanceDetailGetUseCase from "#modules/balance/application/use-cases/counterparty-balance-detail-get.use-case.js";
+import SignUpEmailUseCase from "#auth/application/use-cases/sign-up-email.use-case.js";
+import SignInEmailUseCase from "#auth/application/use-cases/sign-in-email.use-case.js";
+import SignOutUseCase from "#auth/application/use-cases/sign-out-email.use-case.js";
+import GetSessionUseCase from "#auth/application/use-cases/get-session.use-case.js";
+import DebtCreateUseCase from "#debt/application/use-cases/debt-create.use-case.js";
+import DebtCancelUseCase from "#debt/application/use-cases/debt-cancel.use-case.js";
+import DebtConfirmUseCase from "#debt/application/use-cases/debt-confirm.use-case.js";
+import BalanceGetUseCase from "#balance/application/use-cases/balance-get.use-case.js";
+import CounterpartyBalanceGetUseCase from "#balance/application/use-cases/counterparty-balance-get.use-case.js";
+import CounterpartyBalanceDetailGetUseCase from "#balance/application/use-cases/counterparty-balance-detail-get.use-case.js";
+import PaymentsSummaryGetUseCase from "#payment/application/use-cases/payments-summary-get.use-case.js";
 
-import ExpressAuthController from "#modules/auth/infrastructure/http/auth.controller.js";
-import ExpressDebtController from "#modules/debt/infrastructure/http/debt.controller.js";
+import ExpressAuthController from "#auth/infrastructure/http/auth.controller.js";
+import ExpressDebtController from "#debt/infrastructure/http/debt.controller.js";
 import ExpressBalanceController from "#balance/infrastructure/http/balance.controller.js";
+import ExpressPaymentController from "#payment/infrastructure/http/payment.controller.js";
 
 interface Cradle {
   db: typeof db;
@@ -42,10 +44,12 @@ interface Cradle {
   balanceGetUseCase: BalanceGetUseCase;
   counterpartyBalanceGetUseCase: CounterpartyBalanceGetUseCase;
   counterpartyBalanceDetailGetUseCase: CounterpartyBalanceDetailGetUseCase;
+  paymentsSummaryGetUseCase: PaymentsSummaryGetUseCase;
 
   authController: ExpressAuthController;
   debtController: ExpressDebtController;
   balanceController: ExpressBalanceController;
+  paymentController: ExpressPaymentController;
 }
 
 export const container = createContainer<Cradle>({
@@ -75,8 +79,10 @@ container.register({
   counterpartyBalanceDetailGetUseCase: asClass(
     CounterpartyBalanceDetailGetUseCase,
   ).singleton(),
+  paymentsSummaryGetUseCase: asClass(PaymentsSummaryGetUseCase).singleton(),
 
   authController: asClass(ExpressAuthController).singleton(),
   debtController: asClass(ExpressDebtController).singleton(),
   balanceController: asClass(ExpressBalanceController).singleton(),
+  paymentController: asClass(ExpressPaymentController).singleton(),
 });
