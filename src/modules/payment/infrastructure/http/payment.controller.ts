@@ -2,6 +2,7 @@ import type PaymentsSummaryGetUseCase from "#modules/payment/application/use-cas
 import type { Request, Response, NextFunction } from "express";
 
 import { paymentSummaryGetToDomainMapper } from "#payment/infrastructure/http/mappers/payment-summary-get-to-domain.mapper.js";
+import { paymentSummaryGetToResponseDto } from "#payment/infrastructure/http/dto/payment-summary-get-response.dto.js";
 import type { PartyIdSchema } from "#infrastructure/http/schemas/party-id.schema.js";
 
 interface Deps {
@@ -25,7 +26,7 @@ export default class PaymentController {
         res.locals.user,
         paymentSummaryGetToDomainMapper(req.params as PartyIdSchema),
       );
-      res.success(paymentsSummary);
+      res.success(paymentSummaryGetToResponseDto(paymentsSummary));
     } catch (error) {
       next(error);
     }

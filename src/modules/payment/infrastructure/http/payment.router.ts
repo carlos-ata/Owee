@@ -12,6 +12,40 @@ export default function createPaymentRouter(
 ) {
   const router: Router = Router();
 
+  /**
+   * @openapi
+   * /payment/counterpartie/{partyId}:
+   *   get:
+   *     tags: [Payment]
+   *     summary: Obtener el resumen de pagos pendientes con una contraparte
+   *     description: >
+   *       Devuelve el monto total pendiente (`outstandingAmount`) y los conceptos de
+   *       deuda que el usuario autenticado debe (`PAYABLE`) a `partyId`.
+   *     security:
+   *       - cookieAuth: []
+   *     parameters:
+   *       - in: path
+   *         name: partyId
+   *         required: true
+   *         schema:
+   *           type: string
+   *     responses:
+   *       200:
+   *         description: Resumen de pagos calculado
+   *         content:
+   *           application/json:
+   *             schema:
+   *               allOf:
+   *                 - $ref: '#/components/schemas/ApiSuccess'
+   *                 - type: object
+   *                   properties:
+   *                     data:
+   *                       $ref: '#/components/schemas/PaymentSummaryResponse'
+   *       400:
+   *         $ref: '#/components/responses/ValidationFailed'
+   *       401:
+   *         $ref: '#/components/responses/Unauthorized'
+   */
   router.get(
     "/counterpartie/:partyId",
     authenticate,

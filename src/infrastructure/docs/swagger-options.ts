@@ -19,6 +19,7 @@ export default {
       { name: "Auth", description: "Registro, inicio y cierre de sesión" },
       { name: "Debt", description: "Deudas: crear, confirmar, cancelar" },
       { name: "Balance", description: "Saldo del usuario autenticado" },
+      { name: "Payment", description: "Pagos y resumen de pagos por contraparte" },
     ],
     components: {
       securitySchemes: {
