@@ -78,5 +78,55 @@
  *               items:
  *                 type: string
  *               example: ["Cena", "Uber", "Netflix"]
+ *     CounterpartyBalanceDetailResponse:
+ *       type: object
+ *       required: [outstandingAmount, concepts]
+ *       properties:
+ *         outstandingAmount:
+ *           type: string
+ *           description: Suma de `remainingAmount` de todos los conceptos devueltos.
+ *           example: "200.00"
+ *         concepts:
+ *           type: array
+ *           items:
+ *             type: object
+ *             required: [id, description, amount, paidAmount, remainingAmount, date, paymentDetails]
+ *             properties:
+ *               id:
+ *                 type: integer
+ *                 example: 2
+ *               description:
+ *                 type: string
+ *                 example: "Pasa"
+ *               amount:
+ *                 type: string
+ *                 example: "200.00"
+ *               paidAmount:
+ *                 type: string
+ *                 example: "0"
+ *               remainingAmount:
+ *                 type: string
+ *                 example: "200.00"
+ *               date:
+ *                 type: string
+ *                 example: "2026-12-05 22:05:56.021-06"
+ *               paymentDetails:
+ *                 type: array
+ *                 items:
+ *                   type: object
+ *                   required: [id, paymentId, debtId, amount]
+ *                   properties:
+ *                     id:
+ *                       type: integer
+ *                       example: 7
+ *                     paymentId:
+ *                       type: integer
+ *                       example: 3
+ *                     debtId:
+ *                       type: integer
+ *                       example: 2
+ *                     amount:
+ *                       type: string
+ *                       example: "50.00"
  */
 export {};

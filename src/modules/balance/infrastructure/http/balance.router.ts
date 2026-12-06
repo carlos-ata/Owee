@@ -106,8 +106,12 @@ export default function createBalanceRouter(
    *             schema:
    *               allOf:
    *                 - $ref: '#/components/schemas/ApiSuccess'
+   *                 - type: object
+   *                   properties:
+   *                     data:
+   *                       $ref: '#/components/schemas/CounterpartyBalanceDetailResponse'
    *       400:
-   *         $ref: '#/components/responses/BadRequest'
+   *         $ref: '#/components/responses/ValidationFailed'
    *       401:
    *         $ref: '#/components/responses/Unauthorized'
    */

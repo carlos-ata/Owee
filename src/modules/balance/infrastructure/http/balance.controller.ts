@@ -5,6 +5,7 @@ import type { Request, Response, NextFunction } from "express";
 
 import { balanceGetToResponseDto } from "#balance/infrastructure/http/dto/balance-get-response.dto.js";
 import { counterpartyBalanceGetToResponseDto } from "#balance/infrastructure/http/dto/counterparty-balance-get-response.dto.js";
+import { counterpartyBalanceDetailGetToResponseDto } from "#balance/infrastructure/http/dto/counterparty-balance-detail-get-response.dto.js";
 import { counterpartyBalanceDetailGetToDomainMapper } from "#balance/infrastructure/http/mappers/counterparty-balance-detail-get-to-domain.mapper.js";
 import type { CounterpartyBalanceDetailGetSchema } from "#balance/infrastructure/http/schemas/counterparty-balance-detail-get.schema.js";
 import type { PartyIdSchema } from "#infrastructure/http/schemas/party-id.schema.js";
@@ -69,7 +70,9 @@ export default class BalanceController {
             ...req.query,
           }),
         );
-      res.success(counterpartyBalanceDetail);
+      res.success(
+        counterpartyBalanceDetailGetToResponseDto(counterpartyBalanceDetail),
+      );
     } catch (error) {
       next(error);
     }
