@@ -20,11 +20,15 @@
  *           type: array
  *           items:
  *             type: object
- *             required: [id, description, remainingAmount, date]
+ *             required: [id, type, description, remainingAmount, date]
  *             properties:
  *               id:
  *                 type: integer
  *                 example: 2
+ *               type:
+ *                 type: string
+ *                 enum: [PAYABLE, RECEIVABLE]
+ *                 example: "PAYABLE"
  *               description:
  *                 type: string
  *                 example: "Pasa"

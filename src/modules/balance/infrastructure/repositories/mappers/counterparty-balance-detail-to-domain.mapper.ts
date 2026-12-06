@@ -2,8 +2,12 @@ import type { PaymentDetailRow } from "#payment/infrastructure/repositories/type
 import type { DebtBalanceRow } from "#modules/balance/infrastructure/repositories/types/debt-balance.types.js";
 
 import { CounterpartyBalanceDetail } from "#balance/domain/entities/counterparty-balance-detail.entity.js";
-import { DebtBalance } from "#modules/balance/domain/entities/debt-balance.entity.js";
+import { DebtBalance } from "#balance/domain/entities/debt-balance.entity.js";
+
+import { resolveDebtType } from "#balance/domain/services/debt.services.js";
+
 export function counterpartyBalanceDetailToDomainMapper(
+  userId: string,
   debts: DebtBalanceRow[],
   payments: PaymentDetailRow[],
 ): CounterpartyBalanceDetail {
@@ -12,6 +16,7 @@ export function counterpartyBalanceDetailToDomainMapper(
   const concepts = debts.map((debt) =>
     DebtBalance.reconstitute({
       id: debt.id,
+      type: resolveDebtType(userId, debt.debtor_id, debt.creditor_id),
       description: debt.description,
       amount: debt.amount,
       paidAmount: debt.paid_amount,
@@ -26,5 +31,5 @@ export function counterpartyBalanceDetailToDomainMapper(
     }),
   );
 
-  return CounterpartyBalanceDetail.fromConcepts(concepts);
+  return CounterpartyBalanceDetail.fromConcepts(userId, concepts);
 }

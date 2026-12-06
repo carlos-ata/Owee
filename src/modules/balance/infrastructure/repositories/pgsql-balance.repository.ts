@@ -135,7 +135,9 @@ export default class PgSqlBalanceRepository implements IBalanceRepository {
           vdb.amount,
           vdb.created_at,
           COALESCE(SUM(vdb.total_paid), 0) AS paid_amount,
-          vdb.amount - COALESCE(SUM(vdb.total_paid), 0) AS remaining_amount
+          vdb.amount - COALESCE(SUM(vdb.total_paid), 0) AS remaining_amount,
+          vdb.creditor_id,
+          vdb.debtor_id
       FROM public.v_debt_balance vdb
       WHERE
           vdb.is_confirmed = TRUE
@@ -147,7 +149,9 @@ export default class PgSqlBalanceRepository implements IBalanceRepository {
         vdb.description,
         vdb.amount,
         vdb.created_at,
-        vdb.amount;
+        vdb.amount,
+        vdb.creditor_id,
+        vdb.debtor_id;
     `
       .returnsRow({
         id: "pg/int@1",
@@ -156,6 +160,8 @@ export default class PgSqlBalanceRepository implements IBalanceRepository {
         created_at: "pg/date-string@1",
         paid_amount: "pg/numeric@1",
         remaining_amount: "pg/numeric@1",
+        creditor_id: "pg/text@1",
+        debtor_id: "pg/text@1",
       })
       .build();
 
@@ -164,7 +170,9 @@ export default class PgSqlBalanceRepository implements IBalanceRepository {
             vcp.payment_detail_id,
             vcp.id,
             vcp.debt_id,
-            vcp.payment_detail_amount,
+            vcp.payment_detail_amount,            
+            vdb.creditor_id,
+            vdb.debtor_id,
             vdb.created_at
         FROM public.v_debt_balance vdb
         JOIN public.v_confirmed_payment vcp ON vdb.id = vcp.debt_id
@@ -186,7 +194,11 @@ export default class PgSqlBalanceRepository implements IBalanceRepository {
       this.db.runtime().query(paymentsDetailQuery),
     ]);
 
-    return counterpartyBalanceDetailToDomainMapper(debtRows, paymentDetailRows);
+    return counterpartyBalanceDetailToDomainMapper(
+      userId,
+      debtRows,
+      paymentDetailRows,
+    );
   }
 
   async getUnifiedBalanceByPerson(
@@ -200,7 +212,9 @@ export default class PgSqlBalanceRepository implements IBalanceRepository {
           vdb.amount,
           vdb.created_at,
           COALESCE(SUM(vdb.total_paid), 0) AS paid_amount,
-          vdb.amount - COALESCE(SUM(vdb.total_paid), 0) AS remaining_amount
+          vdb.amount - COALESCE(SUM(vdb.total_paid), 0) AS remaining_amount,
+          vdb.creditor_id,
+          vdb.debtor_id
       FROM public.v_debt_balance vdb
       WHERE
           vdb.is_confirmed = TRUE
@@ -215,7 +229,9 @@ export default class PgSqlBalanceRepository implements IBalanceRepository {
         vdb.description,
         vdb.amount,
         vdb.created_at,
-        vdb.amount;
+        vdb.amount,
+        vdb.creditor_id,
+        vdb.debtor_id;
     `
       .returnsRow({
         id: "pg/int@1",
@@ -224,11 +240,13 @@ export default class PgSqlBalanceRepository implements IBalanceRepository {
         created_at: "pg/date-string@1",
         paid_amount: "pg/numeric@1",
         remaining_amount: "pg/numeric@1",
+        creditor_id: "pg/text@1",
+        debtor_id: "pg/text@1",
       })
       .build();
 
     const debtRows = await this.db.runtime().query(debtsQuery);
 
-    return counterpartyBalanceDetailToDomainMapper(debtRows, []);
+    return counterpartyBalanceDetailToDomainMapper(userId, debtRows, []);
   }
 }

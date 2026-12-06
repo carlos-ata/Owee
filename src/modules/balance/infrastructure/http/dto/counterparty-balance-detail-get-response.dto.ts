@@ -7,6 +7,7 @@ export function counterpartyBalanceDetailGetToResponseDto(
     outstandingAmount: data.outstandingAmount,
     concepts: data.concepts.map((concept) => ({
       id: concept.id,
+      type: concept.type,
       description: concept.description,
       amount: concept.amount,
       paidAmount: concept.paidAmount,
