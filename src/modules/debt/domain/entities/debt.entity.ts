@@ -21,7 +21,7 @@ export interface DebtCreateProps {
   amount: string;
 }
 
-export interface NewDebtData {
+export interface DebtNewData {
   creatorId: string;
   debtorId: string;
   creditorId: string | null;
@@ -95,7 +95,7 @@ export class Debt {
     this.updatedAt = props.updatedAt;
   }
 
-  static create(props: DebtCreateProps): NewDebtData {
+  static create(props: DebtCreateProps): DebtNewData {
     const now = new Date();
     return {
       creatorId: props.creatorId,

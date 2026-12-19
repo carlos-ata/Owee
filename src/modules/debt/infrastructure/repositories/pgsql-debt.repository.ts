@@ -5,7 +5,7 @@ import { error } from "#domain/errors/app-error.js";
 
 import type {
   Debt,
-  NewDebtData,
+  DebtNewData,
   DebtSettleData,
   DebtConfirmData,
   DebtCancelData,
@@ -29,7 +29,7 @@ export default class PgSqlDebtRepository implements IDebtRepository {
     this.db = deps.db;
   }
 
-  async create(data: NewDebtData): Promise<Debt> {
+  async create(data: DebtNewData): Promise<Debt> {
     const debt = await this.db.orm.public.Debt.create(
       debtCreateToDbMapper(data),
     );

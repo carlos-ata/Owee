@@ -81,17 +81,17 @@ modules/<module>/
 
 Arrows point **downward only**. Concretely:
 
-| File | May import | Never imports |
-|---|---|---|
-| `domain/entities/*` | nothing (not even infra libraries) | application, infrastructure, zod, prisma, express |
-| `domain/repositories/*` | `domain/entities/*` | everything else |
-| `application/dto/*` | domain types from the same module | zod, prisma, express |
-| `application/use-cases/*` | `domain/*` from any module, `application/dto/*`, `#domain/errors` | express, zod, prisma, better-auth |
-| `infrastructure/http/schemas/*` | `zod` | everything else |
-| `infrastructure/http/mappers/*` | schema type + DTO type | entities, prisma |
-| `infrastructure/http/dto/*` | domain entities | zod, prisma |
-| `infrastructure/http/controller` | use cases (as `import type`), mappers, DTOs, express | prisma, repositories, entities to build them |
-| `infrastructure/repositories/*` | domain port, entities, `#prisma/db.js`, mappers, types | express, zod, use cases |
+| File                             | May import                                                        | Never imports                                     |
+| -------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------- |
+| `domain/entities/*`              | nothing (not even infra libraries)                                | application, infrastructure, zod, prisma, express |
+| `domain/repositories/*`          | `domain/entities/*`                                               | everything else                                   |
+| `application/dto/*`              | domain types from the same module                                 | zod, prisma, express                              |
+| `application/use-cases/*`        | `domain/*` from any module, `application/dto/*`, `#domain/errors` | express, zod, prisma, better-auth                 |
+| `infrastructure/http/schemas/*`  | `zod`                                                             | everything else                                   |
+| `infrastructure/http/mappers/*`  | schema type + DTO type                                            | entities, prisma                                  |
+| `infrastructure/http/dto/*`      | domain entities                                                   | zod, prisma                                       |
+| `infrastructure/http/controller` | use cases (as `import type`), mappers, DTOs, express              | prisma, repositories, entities to build them      |
+| `infrastructure/repositories/*`  | domain port, entities, `#prisma/db.js`, mappers, types            | express, zod, use cases                           |
 
 **Cross-module access:** allowed **only** through `domain/repositories` (ports) and
 entities. `DebtCreateUseCase` depends on `IAuthRepository`, not on
@@ -118,7 +118,7 @@ HTTP
  │                          res.success(debtGenericToResponseMapper(debt), 201)
  │
  ├─ debt-create.use-case ── authRepository.findById(...)   ← business validations
- │                          Debt.create({...dto, creatorId: user.id})  → NewDebtData
+ │                          Debt.create({...dto, creatorId: user.id})  → DebtNewData
  │                          debtRepository.create(newDebt)
  │
  ├─ pgsql-debt.repository ─ debtCreateToDbMapper(data)
@@ -159,13 +159,14 @@ Mandatory pattern for any injectable class:
 
 ```ts
 interface Deps {
-  debtRepository: IDebtRepository;   // by interface, not by implementation
+  debtRepository: IDebtRepository; // by interface, not by implementation
 }
 
 export default class DebtCancelUseCase {
   private readonly debtRepository: IDebtRepository;
 
-  constructor(deps: Deps) {            // ← a single parameter named deps
+  constructor(deps: Deps) {
+    // ← a single parameter named deps
     this.debtRepository = deps.debtRepository;
   }
 }

@@ -1,8 +1,8 @@
-import type { NewDebtData } from "#debt/domain/entities/debt.entity.js";
+import type { DebtNewData } from "#debt/domain/entities/debt.entity.js";
 
 import type { Numeric } from "@prisma/orm-postgres/target/codec-types";
 
-export function debtCreateToDbMapper(data: NewDebtData) {
+export function debtCreateToDbMapper(data: DebtNewData) {
   return {
     debtorId: data.debtorId,
     creatorId: data.creatorId,
