@@ -36,7 +36,8 @@ export class CounterpartyBalanceDetail {
 
     return new CounterpartyBalanceDetail({
       userId,
-      outstandingAmount: fromCents(Math.abs(outstandingCents)),
+      // outstandingAmount: fromCents(Math.abs(outstandingCents)),
+      outstandingAmount: fromCents(outstandingCents),
       concepts,
     });
   }
