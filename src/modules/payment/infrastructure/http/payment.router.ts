@@ -7,6 +7,7 @@ import type ExpressPaymentController from "#payment/infrastructure/http/payment.
 
 import { partyIdSchema } from "#infrastructure/http/schemas/party-id.schema.js";
 import { paymentCreateSchema } from "#payment/infrastructure/http/schemas/payment-create.schema.js";
+import { paymentUnifiedCreateSchema } from "#payment/infrastructure/http/schemas/payment-unified-create.schema.js";
 
 export default function createPaymentRouter(
   controller: ExpressPaymentController,
@@ -64,6 +65,67 @@ export default function createPaymentRouter(
     authenticate,
     validation({ body: paymentCreateSchema }),
     controller.createPayment,
+  );
+
+  /**
+   * @openapi
+   * /payment/unified:
+   *   post:
+   *     tags: [Payment]
+   *     summary: Registrar un pago unificado a una contraparte
+   *     description: >
+   *       Reconcilia todos los conceptos pendientes del usuario autenticado con
+   *       `creditorId` en una única deuda y registra el pago sobre ella. `amount`
+   *       no puede exceder el total pendiente.
+   *     security:
+   *       - cookieAuth: []
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             type: object
+   *             required: [payment]
+   *             properties:
+   *               payment:
+   *                 type: object
+   *                 required: [amount, creditorId]
+   *                 properties:
+   *                   amount: { type: string, example: "100.00" }
+   *                   creditorId: { type: string }
+   *     responses:
+   *       201:
+   *         description: Pago unificado registrado
+   *         content:
+   *           application/json:
+   *             schema:
+   *               allOf:
+   *                 - $ref: '#/components/schemas/ApiSuccess'
+   *                 - type: object
+   *                   properties:
+   *                     statusCode: { type: integer, example: 201 }
+   *                     data:
+   *                       $ref: '#/components/schemas/PaymentIdentityResponse'
+   *       400:
+   *         description: >
+   *           Validación fallida, sin conceptos pendientes, sin saldo por pagar o
+   *           monto mayor a la deuda pendiente.
+   *         content:
+   *           application/json:
+   *             schema:
+   *               oneOf:
+   *                 - $ref: '#/components/schemas/ValidationError'
+   *                 - $ref: '#/components/schemas/ApiError'
+   *       401:
+   *         $ref: '#/components/responses/Unauthorized'
+   *       404:
+   *         description: El acreedor no existe
+   */
+  router.post(
+    "/unified",
+    authenticate,
+    validation({ body: paymentUnifiedCreateSchema }),
+    controller.createUnifiedPayment,
   );
 
   /**

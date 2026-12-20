@@ -1,4 +1,4 @@
-import type { db as DbInstance } from "#prisma/db.js";
+import type { DbClient } from "#prisma/db-client.js";
 import type { IPaymentRepository } from "#payment/domain/repositories/payment.repository.js";
 
 import type {
@@ -11,29 +11,27 @@ import { paymentDetailCreateToDbMapper } from "#payment/infrastructure/repositor
 import { paymentToDomainMapper } from "#payment/infrastructure/repositories/mappers/payment-to-domain.mapper.js";
 
 interface Deps {
-  db: typeof DbInstance;
+  db: DbClient;
 }
 
 export default class PgSqlPaymentRepository implements IPaymentRepository {
-  private readonly db: typeof DbInstance;
+  private readonly db: DbClient;
 
   constructor(deps: Deps) {
     this.db = deps.db;
   }
 
   async create(data: PaymentNewData): Promise<Payment> {
-    return this.db.transaction(async (tx) => {
-      const payment = await tx.orm.public.Payment.create(
-        paymentCreateToDbMapper(data),
-      );
+    const payment = await this.db.orm.public.Payment.create(
+      paymentCreateToDbMapper(data),
+    );
 
-      const details = await tx.orm.public.PaymentDetail.createAll(
-        data.details.map((detail) =>
-          paymentDetailCreateToDbMapper(payment.id, detail),
-        ),
-      );
+    const details = await this.db.orm.public.PaymentDetail.createAll(
+      data.details.map((detail) =>
+        paymentDetailCreateToDbMapper(payment.id, detail),
+      ),
+    );
 
-      return paymentToDomainMapper(payment, details);
-    });
+    return paymentToDomainMapper(payment, details);
   }
 }

@@ -4,5 +4,6 @@ export function debtReconcileToDbMapper(data: DebtReconcileData) {
   return {
     reconciledIntoId: data.reconciledIntoId,
     updatedAt: data.updatedAt,
+    isSettled: data.isSettled,
   };
 }

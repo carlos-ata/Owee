@@ -19,6 +19,7 @@ export interface DebtCreateProps {
   creditorId: string | null;
   description: string;
   amount: string;
+  isConfirmed?: boolean;
 }
 
 export interface DebtNewData {
@@ -60,6 +61,7 @@ export interface DebtCancelData {
 export interface DebtReconcileData {
   ids: number[];
   reconciledIntoId: number;
+  isSettled: boolean;
   updatedAt: string;
 }
 
@@ -111,7 +113,7 @@ export class Debt {
       description: props.description,
       amount: props.amount,
       isSettled: false,
-      isConfirmed: !!!props.creditorId,
+      isConfirmed: props.isConfirmed ?? !!!props.creditorId,
       status: "A",
       createdAt: now.toISOString(),
       updatedAt: now.toISOString(),
