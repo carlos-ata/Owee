@@ -6,6 +6,9 @@ import type { IAuthRepository } from "#auth/domain/repositories/auth.repository.
 import type { IDebtRepository } from "#debt/domain/repositories/debt.repository.js";
 import type { IBalanceRepository } from "#balance/domain/repositories/balance.repository.js";
 import type { IPaymentRepository } from "#payment/domain/repositories/payment.repository.js";
+import type { IUnitOfWork } from "#domain/shared/unit-of-work.js";
+
+import PgSqlUnitOfWork from "#infrastructure/database/pgsql-unit-of-work.js";
 
 import PgSqlAuthRepository from "#auth/infrastructure/repositories/pgsql-auth.repository.js";
 import PgSqlDebtRepository from "#debt/infrastructure/repositories/pgsql-debt.repository.js";
@@ -38,6 +41,7 @@ interface Cradle {
   debtRepository: IDebtRepository;
   balanceRepository: IBalanceRepository;
   paymentRepository: IPaymentRepository;
+  unitOfWork: IUnitOfWork;
 
   signUpEmailUseCase: SignUpEmailUseCase;
   signInEmailUseCase: SignInEmailUseCase;
@@ -72,6 +76,7 @@ container.register({
   debtRepository: asClass(PgSqlDebtRepository).singleton(),
   balanceRepository: asClass(PgSqlBalanceRepository).singleton(),
   paymentRepository: asClass(PgSqlPaymentRepository).singleton(),
+  unitOfWork: asClass(PgSqlUnitOfWork).singleton(),
 
   signUpEmailUseCase: asClass(SignUpEmailUseCase).singleton(),
   signInEmailUseCase: asClass(SignInEmailUseCase).singleton(),

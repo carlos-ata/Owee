@@ -1,4 +1,4 @@
-import type { db as DbInstance } from "#prisma/db.js";
+import type { DbClient } from "#prisma/db-client.js";
 import type { IBalanceRepository } from "#balance/domain/repositories/balance.repository.js";
 
 import { error } from "#domain/errors/app-error.js";
@@ -13,11 +13,11 @@ import { counterpartyBalanceToDomainMapper } from "#balance/infrastructure/repos
 import { counterpartyBalanceDetailToDomainMapper } from "#balance/infrastructure/repositories/mappers/counterparty-balance-detail-to-domain.mapper.js";
 
 interface Deps {
-  db: typeof DbInstance;
+  db: DbClient;
 }
 
 export default class PgSqlBalanceRepository implements IBalanceRepository {
-  private readonly db: typeof DbInstance;
+  private readonly db: DbClient;
 
   constructor(deps: Deps) {
     this.db = deps.db;

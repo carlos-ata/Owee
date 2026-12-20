@@ -5,7 +5,7 @@ import type {
   UserSignInProps,
 } from "#auth/domain/entities/user.entity.js";
 
-import type { db as DbInstance } from "#prisma/db.js";
+import type { DbClient } from "#prisma/db-client.js";
 import type { auth as AuthInstance } from "#infrastructure/auth/auth.js";
 
 import { signUpEmailToDbMapper } from "#auth/infrastructure/repositories/mappers/sign-up-email-to-db.mapper.js";
@@ -17,13 +17,13 @@ import { userToDomainMapper } from "#auth/infrastructure/repositories/mappers/us
 import { error } from "#domain/errors/app-error.js";
 
 interface Deps {
-  db: typeof DbInstance;
+  db: DbClient;
   auth: typeof AuthInstance;
 }
 
 export default class PgSqlAuthRepository implements IAuthRepository {
   private readonly auth: typeof AuthInstance;
-  private readonly db: typeof DbInstance;
+  private readonly db: DbClient;
 
   constructor(deps: Deps) {
     this.db = deps.db;

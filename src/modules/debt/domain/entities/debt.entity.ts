@@ -57,6 +57,12 @@ export interface DebtCancelData {
   updatedAt: string;
 }
 
+export interface DebtReconcileData {
+  ids: number[];
+  reconciledIntoId: number;
+  updatedAt: string;
+}
+
 export const DebtType = {
   PAYABLE: "PAYABLE",
   RECEIVABLE: "RECEIVABLE",
