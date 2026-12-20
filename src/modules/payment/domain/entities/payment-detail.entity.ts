@@ -1,8 +1,16 @@
+import type { DebtType } from "#debt/domain/entities/debt.entity.js";
+
 export interface PaymentDetailProps {
   id: number;
   paymentId: number;
   debtId: number;
   amount: string;
+}
+
+export interface PaymentDetailCreateProps {
+  debtId: number;
+  amount: string;
+  type: DebtType;
 }
 
 export class PaymentDetail {

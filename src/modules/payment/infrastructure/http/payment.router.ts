@@ -6,11 +6,65 @@ import validation from "#infrastructure/middleware/validation.js";
 import type ExpressPaymentController from "#payment/infrastructure/http/payment.controller.js";
 
 import { partyIdSchema } from "#infrastructure/http/schemas/party-id.schema.js";
+import { paymentCreateSchema } from "#payment/infrastructure/http/schemas/payment-create.schema.js";
 
 export default function createPaymentRouter(
   controller: ExpressPaymentController,
 ) {
   const router: Router = Router();
+
+  /**
+   * @openapi
+   * /payment:
+   *   post:
+   *     tags: [Payment]
+   *     summary: Registrar un pago a una contraparte
+   *     description: >
+   *       Registra un pago del usuario autenticado (deudor) hacia `creditorId`,
+   *       repartido entre las deudas indicadas en `debts`. Cada deuda debe existir
+   *       en el balance con esa contraparte y su monto no puede exceder lo pendiente.
+   *       La suma de los montos de `debts` debe coincidir con `amount`.
+   *     security:
+   *       - cookieAuth: []
+   *     requestBody:
+   *       required: true
+   *       content:
+   *         application/json:
+   *           schema:
+   *             $ref: '#/components/schemas/PaymentCreateRequest'
+   *     responses:
+   *       201:
+   *         description: Pago registrado
+   *         content:
+   *           application/json:
+   *             schema:
+   *               allOf:
+   *                 - $ref: '#/components/schemas/ApiSuccess'
+   *                 - type: object
+   *                   properties:
+   *                     statusCode: { type: integer, example: 201 }
+   *                     data:
+   *                       $ref: '#/components/schemas/PaymentIdentityResponse'
+   *       400:
+   *         description: >
+   *           El cuerpo no pasó la validación de Zod, una deuda no existe en el
+   *           balance, un monto excede lo pendiente, o `amount` no coincide con la
+   *           suma de los detalles.
+   *         content:
+   *           application/json:
+   *             schema:
+   *               oneOf:
+   *                 - $ref: '#/components/schemas/ValidationError'
+   *                 - $ref: '#/components/schemas/ApiError'
+   *       401:
+   *         $ref: '#/components/responses/Unauthorized'
+   */
+  router.post(
+    "/",
+    authenticate,
+    validation({ body: paymentCreateSchema }),
+    controller.createPayment,
+  );
 
   /**
    * @openapi

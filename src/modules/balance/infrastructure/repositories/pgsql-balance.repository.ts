@@ -170,12 +170,10 @@ export default class PgSqlBalanceRepository implements IBalanceRepository {
 
     const paymentsDetailQuery = this.db.raw.sql`
         SELECT        
-            vcp.payment_detail_id,
-            vcp.id,
+            vcp.payment_detail_id id,
+            vcp.id payment_id,
             vcp.debt_id,
-            vcp.payment_detail_amount,            
-            vdb.creditor_id,
-            vdb.debtor_id,
+            vcp.payment_detail_amount amount,                  
             vdb.created_at
         FROM public.v_debt_balance vdb
         JOIN public.v_confirmed_payment vcp ON vdb.id = vcp.debt_id

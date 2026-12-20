@@ -5,10 +5,12 @@ import { db } from "#prisma/db.js";
 import type { IAuthRepository } from "#auth/domain/repositories/auth.repository.js";
 import type { IDebtRepository } from "#debt/domain/repositories/debt.repository.js";
 import type { IBalanceRepository } from "#balance/domain/repositories/balance.repository.js";
+import type { IPaymentRepository } from "#payment/domain/repositories/payment.repository.js";
 
 import PgSqlAuthRepository from "#auth/infrastructure/repositories/pgsql-auth.repository.js";
 import PgSqlDebtRepository from "#debt/infrastructure/repositories/pgsql-debt.repository.js";
 import PgSqlBalanceRepository from "#balance/infrastructure/repositories/pgsql-balance.repository.js";
+import PgSqlPaymentRepository from "#payment/infrastructure/repositories/pgsql-payment.repository.js";
 
 import SignUpEmailUseCase from "#auth/application/use-cases/sign-up-email.use-case.js";
 import SignInEmailUseCase from "#auth/application/use-cases/sign-in-email.use-case.js";
@@ -22,6 +24,7 @@ import CounterpartyBalanceGetUseCase from "#balance/application/use-cases/counte
 import CounterpartyBalanceDetailGetUseCase from "#balance/application/use-cases/counterparty-balance-detail-get.use-case.js";
 import PaymentsSummaryGetUseCase from "#payment/application/use-cases/payments-summary-get.use-case.js";
 import UnifiedBalanceGetUseCase from "#payment/application/use-cases/unified-balance-get.use-case.js";
+import PaymentCreateUseCase from "#payment/application/use-cases/payment-create.use-case.js";
 
 import ExpressAuthController from "#auth/infrastructure/http/auth.controller.js";
 import ExpressDebtController from "#debt/infrastructure/http/debt.controller.js";
@@ -34,6 +37,7 @@ interface Cradle {
   authRepository: IAuthRepository;
   debtRepository: IDebtRepository;
   balanceRepository: IBalanceRepository;
+  paymentRepository: IPaymentRepository;
 
   signUpEmailUseCase: SignUpEmailUseCase;
   signInEmailUseCase: SignInEmailUseCase;
@@ -47,6 +51,7 @@ interface Cradle {
   counterpartyBalanceDetailGetUseCase: CounterpartyBalanceDetailGetUseCase;
   paymentsSummaryGetUseCase: PaymentsSummaryGetUseCase;
   unifiedBalanceGetUseCase: UnifiedBalanceGetUseCase;
+  paymentCreateUseCase: PaymentCreateUseCase;
 
   authController: ExpressAuthController;
   debtController: ExpressDebtController;
@@ -66,6 +71,7 @@ container.register({
   authRepository: asClass(PgSqlAuthRepository).singleton(),
   debtRepository: asClass(PgSqlDebtRepository).singleton(),
   balanceRepository: asClass(PgSqlBalanceRepository).singleton(),
+  paymentRepository: asClass(PgSqlPaymentRepository).singleton(),
 
   signUpEmailUseCase: asClass(SignUpEmailUseCase).singleton(),
   signInEmailUseCase: asClass(SignInEmailUseCase).singleton(),
@@ -83,6 +89,7 @@ container.register({
   ).singleton(),
   paymentsSummaryGetUseCase: asClass(PaymentsSummaryGetUseCase).singleton(),
   unifiedBalanceGetUseCase: asClass(UnifiedBalanceGetUseCase).singleton(),
+  paymentCreateUseCase: asClass(PaymentCreateUseCase).singleton(),
 
   authController: asClass(ExpressAuthController).singleton(),
   debtController: asClass(ExpressDebtController).singleton(),

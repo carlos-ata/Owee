@@ -38,5 +38,41 @@
  *               date:
  *                 type: string
  *                 example: "2026-12-05 22:05:56.021-06"
+ *     PaymentCreateRequest:
+ *       type: object
+ *       required: [payment]
+ *       properties:
+ *         payment:
+ *           type: object
+ *           required: [amount, creditorId, debts]
+ *           properties:
+ *             amount:
+ *               type: string
+ *               description: Debe coincidir con la suma de los montos de `debts`.
+ *               example: "150.00"
+ *             creditorId:
+ *               type: string
+ *               example: "u_123"
+ *             debts:
+ *               type: array
+ *               minItems: 1
+ *               items:
+ *                 type: object
+ *                 required: [debtId, amount]
+ *                 properties:
+ *                   debtId:
+ *                     type: integer
+ *                     example: 2
+ *                   amount:
+ *                     type: string
+ *                     description: No puede exceder el monto pendiente de la deuda.
+ *                     example: "100.00"
+ *     PaymentIdentityResponse:
+ *       type: object
+ *       required: [id]
+ *       properties:
+ *         id:
+ *           type: integer
+ *           example: 7
  */
 export {};
