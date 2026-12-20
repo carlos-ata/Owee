@@ -112,13 +112,16 @@ export default class PgSqlBalanceRepository implements IBalanceRepository {
 
   async getBalanceDetailByPerson(
     userId: string,
-    partyId: string,
+    partyId: string | null,
     type: DebtType,
   ): Promise<CounterpartyBalanceDetail> {
-    let creditorId: string;
+    let creditorId: string | null;
     let debtorId: string;
 
-    if (type === DebtType.PAYABLE) {
+    if (!partyId) {
+      debtorId = userId;
+      creditorId = "";
+    } else if (type === DebtType.PAYABLE) {
       creditorId = partyId;
       debtorId = userId;
     } else if (type === DebtType.RECEIVABLE) {
@@ -142,7 +145,7 @@ export default class PgSqlBalanceRepository implements IBalanceRepository {
       WHERE
           vdb.is_confirmed = TRUE
           AND vdb.is_settled = FALSE
-          AND vdb.creditor_id = ${creditorId}
+          AND COALESCE(vdb.creditor_id, '') = ${creditorId}
           AND vdb.debtor_id = ${debtorId}
       GROUP BY 
         vdb.id,

@@ -8,7 +8,7 @@ export interface IBalanceRepository {
   getBalanceByPerson(userId: string): Promise<CounterpartyBalance[]>;
   getBalanceDetailByPerson(
     userId: string,
-    partyId: string,
+    partyId: string | null,
     type: DebtType,
   ): Promise<CounterpartyBalanceDetail>;
   getUnifiedBalanceByPerson(
