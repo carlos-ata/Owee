@@ -86,7 +86,7 @@ export class Payment {
       debtorId: data.debtorId,
       creditorId: data.creditorId,
       createdAt: now.toISOString(),
-      isConfirmed: false,
+      isConfirmed: data.creditorId === null,
       status: "A",
       details: data.details,
     };

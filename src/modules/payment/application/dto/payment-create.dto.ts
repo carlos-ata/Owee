@@ -2,6 +2,6 @@ import type { PaymentDetailDTO } from "#payment/application/dto/payment-detail-c
 
 export interface PaymentCreateDTO {
   amount: string;
-  creditorId: string;
+  creditorId: string | null;
   details: PaymentDetailDTO[];
 }

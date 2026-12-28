@@ -8,6 +8,7 @@ import type ExpressPaymentController from "#payment/infrastructure/http/payment.
 import { partyIdSchema } from "#infrastructure/http/schemas/party-id.schema.js";
 import { paymentCreateSchema } from "#payment/infrastructure/http/schemas/payment-create.schema.js";
 import { paymentUnifiedCreateSchema } from "#payment/infrastructure/http/schemas/payment-unified-create.schema.js";
+import { paymentPersonalCreateSchema } from "#payment/infrastructure/http/schemas/payment-personal-create.schema.js";
 
 export default function createPaymentRouter(
   controller: ExpressPaymentController,
@@ -64,6 +65,13 @@ export default function createPaymentRouter(
     "/",
     authenticate,
     validation({ body: paymentCreateSchema }),
+    controller.createPayment,
+  );
+
+  router.post(
+    "/personal",
+    authenticate,
+    validation({ body: paymentPersonalCreateSchema }),
     controller.createPayment,
   );
 

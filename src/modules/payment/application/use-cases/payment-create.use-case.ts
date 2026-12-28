@@ -29,12 +29,14 @@ export default class PaymentCreateUseCase {
   }
 
   async execute(user: User, paymentData: PaymentCreateDTO) {
-    const validPartyUser = await this.authRepository.findById(
-      paymentData.creditorId,
-    );
+    if (paymentData.creditorId !== null) {
+      const validPartyUser = await this.authRepository.findById(
+        paymentData.creditorId,
+      );
 
-    if (!validPartyUser)
-      throw error.notFound("El usuario de la otra parte no existe");
+      if (!validPartyUser)
+        throw error.notFound("El usuario de la otra parte no existe");
+    }
 
     const balance = await this.balanceRepository.getBalanceDetailByPerson(
       user.id,
