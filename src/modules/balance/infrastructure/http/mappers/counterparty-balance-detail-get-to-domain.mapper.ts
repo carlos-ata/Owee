@@ -6,7 +6,7 @@ export function counterpartyBalanceDetailGetToDomainMapper(
   data: PartyIdSchema & CounterpartyBalanceDetailGetSchema,
 ): CounterpartyBalanceDetailGetDTO {
   return {
-    partyId: data.partyId,
+    partyId: data.partyId ?? null,
     type: data.type,
   };
 }

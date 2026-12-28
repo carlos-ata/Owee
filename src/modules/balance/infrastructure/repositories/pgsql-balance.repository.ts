@@ -178,7 +178,7 @@ export default class PgSqlBalanceRepository implements IBalanceRepository {
         FROM public.v_debt_balance vdb
         JOIN public.v_confirmed_payment vcp ON vdb.id = vcp.debt_id
         WHERE            
-            vdb.creditor_id = ${creditorId} AND
+            COALESCE(vdb.creditor_id, '') = ${creditorId} AND
             vdb.debtor_id = ${debtorId} 
       `
       .returnsRow({

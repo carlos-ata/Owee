@@ -21,6 +21,9 @@ export default class UnifiedBalanceGetUseCase {
     user: User,
     data: PaymentCounterpartyBalanceGetDTO,
   ): Promise<CounterpartyBalanceDetail> {
+    if (!data.partyId) {
+      throw error.badRequest("El partyId es obligatorio para el pago unificado");
+    }
     if (data.partyId === user.id) {
       throw error.badRequest("El partyId no puede ser igual al ID del usuario");
     }

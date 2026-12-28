@@ -130,6 +130,35 @@ export default function createPaymentRouter(
 
   /**
    * @openapi
+   * /payment/personal:
+   *   get:
+   *     tags: [Payment]
+   *     summary: Obtener el resumen de pagos pendientes personales
+   *     description: >
+   *       Devuelve el monto total pendiente (`outstandingAmount`) y los conceptos de
+   *       deuda personales (sin contraparte) del usuario autenticado. No requiere
+   *       `partyId`.
+   *     security:
+   *       - cookieAuth: []
+   *     responses:
+   *       200:
+   *         description: Resumen de pagos personales calculado
+   *         content:
+   *           application/json:
+   *             schema:
+   *               allOf:
+   *                 - $ref: '#/components/schemas/ApiSuccess'
+   *                 - type: object
+   *                   properties:
+   *                     data:
+   *                       $ref: '#/components/schemas/PaymentSummaryResponse'
+   *       401:
+   *         $ref: '#/components/responses/Unauthorized'
+   */
+  router.get("/personal", authenticate, controller.getPaymentsSummary);
+
+  /**
+   * @openapi
    * /payment/counterpartie/{partyId}:
    *   get:
    *     tags: [Payment]

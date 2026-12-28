@@ -1,3 +1,3 @@
 export interface PaymentCounterpartyBalanceGetDTO {
-  partyId: string;
+  partyId: string | null;
 }

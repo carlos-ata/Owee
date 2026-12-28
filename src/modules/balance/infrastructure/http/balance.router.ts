@@ -75,6 +75,35 @@ export default function createBalanceRouter(
 
   /**
    * @openapi
+   * /balance/personal:
+   *   get:
+   *     tags: [Balance]
+   *     summary: Obtener el detalle de las deudas personales del usuario autenticado
+   *     description: >
+   *       Devuelve los conceptos (deudas) activos y confirmados que el usuario
+   *       autenticado tiene sin contraparte (deudas personales), junto con el monto
+   *       pendiente total. No requiere `partyId` ni `type`.
+   *     security:
+   *       - cookieAuth: []
+   *     responses:
+   *       200:
+   *         description: Detalle de saldo personal calculado
+   *         content:
+   *           application/json:
+   *             schema:
+   *               allOf:
+   *                 - $ref: '#/components/schemas/ApiSuccess'
+   *                 - type: object
+   *                   properties:
+   *                     data:
+   *                       $ref: '#/components/schemas/CounterpartyBalanceDetailResponse'
+   *       401:
+   *         $ref: '#/components/responses/Unauthorized'
+   */
+  router.get("/personal", authenticate, controller.getBalanceDetailByPerson);
+
+  /**
+   * @openapi
    * /balance/counterpartie/{partyId}:
    *   get:
    *     tags: [Balance]

@@ -5,6 +5,6 @@ export function paymentSummaryGetToDomainMapper(
   party: PartyIdSchema,
 ): PaymentCounterpartyBalanceGetDTO {
   return {
-    partyId: party.partyId,
+    partyId: party.partyId ?? null,
   };
 }
