@@ -140,5 +140,68 @@ export default function createContactRouter(controller: ContactController) {
     controller.cancelContact,
   );
 
+  /**
+   * @openapi
+   * /contact/{id}/reject:
+   *   patch:
+   *     tags: [Contact]
+   *     summary: Rechazar una solicitud de contacto
+   *     description: >
+   *       Rechaza una solicitud pendiente. Solo puede hacerlo quien la recibió. No
+   *       borra el registro.
+   *     security:
+   *       - cookieAuth: []
+   *     parameters:
+   *       - in: path
+   *         name: id
+   *         required: true
+   *         schema: { type: integer, minimum: 1 }
+   *         description: Id de la solicitud de contacto
+   *     responses:
+   *       200:
+   *         description: Solicitud rechazada
+   *         content:
+   *           application/json:
+   *             schema:
+   *               allOf:
+   *                 - $ref: '#/components/schemas/ApiSuccess'
+   *                 - type: object
+   *                   properties:
+   *                     data:
+   *                       $ref: '#/components/schemas/ContactResponse'
+   *       400:
+   *         description: >
+   *           El `id` no pasó la validación de Zod, la solicitud no existe, o ya
+   *           fue respondida o cancelada.
+   *         content:
+   *           application/json:
+   *             schema:
+   *               oneOf:
+   *                 - $ref: '#/components/schemas/ValidationError'
+   *                 - $ref: '#/components/schemas/ApiError'
+   *       401:
+   *         $ref: '#/components/responses/Unauthorized'
+   *       403:
+   *         description: El usuario autenticado no es quien recibió la solicitud
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/ApiError'
+   *       409:
+   *         description: >
+   *           La operación chocó con otra transacción simultánea y no se pudo
+   *           completar tras varios intentos.
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/ApiError'
+   */
+  router.patch(
+    "/:id/reject",
+    authenticate,
+    validation({ params: contactIdentitySchema }),
+    controller.rejectContact,
+  );
+
   return router;
 }
