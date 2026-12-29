@@ -266,5 +266,69 @@ export default function createContactRouter(controller: ContactController) {
     controller.acceptContact,
   );
 
+  /**
+   * @openapi
+   * /contact/{id}:
+   *   delete:
+   *     tags: [Contact]
+   *     summary: Eliminar un contacto
+   *     description: >
+   *       Termina un contacto aceptado. Puede hacerlo cualquiera de los dos
+   *       usuarios. No borra el registro, y después pueden volver a enviarse
+   *       una solicitud.
+   *     security:
+   *       - cookieAuth: []
+   *     parameters:
+   *       - in: path
+   *         name: id
+   *         required: true
+   *         schema: { type: integer, minimum: 1 }
+   *         description: Id del contacto
+   *     responses:
+   *       200:
+   *         description: Contacto eliminado
+   *         content:
+   *           application/json:
+   *             schema:
+   *               allOf:
+   *                 - $ref: '#/components/schemas/ApiSuccess'
+   *                 - type: object
+   *                   properties:
+   *                     data:
+   *                       $ref: '#/components/schemas/ContactResponse'
+   *       400:
+   *         description: >
+   *           El `id` no pasó la validación de Zod, el contacto no existe, o no
+   *           está aceptado.
+   *         content:
+   *           application/json:
+   *             schema:
+   *               oneOf:
+   *                 - $ref: '#/components/schemas/ValidationError'
+   *                 - $ref: '#/components/schemas/ApiError'
+   *       401:
+   *         $ref: '#/components/responses/Unauthorized'
+   *       403:
+   *         description: El usuario autenticado no forma parte del contacto
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/ApiError'
+   *       409:
+   *         description: >
+   *           La operación chocó con otra transacción simultánea y no se pudo
+   *           completar tras varios intentos.
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/ApiError'
+   */
+  router.delete(
+    "/:id",
+    authenticate,
+    validation({ params: contactIdentitySchema }),
+    controller.removeContact,
+  );
+
   return router;
 }
