@@ -1,5 +1,6 @@
 import type ContactAddUseCase from "#contact/application/use-cases/contact-add.use-case.js";
 import type ContactCancelUseCase from "#contact/application/use-cases/contact-cancel.use-case.js";
+import type ContactAcceptUseCase from "#contact/application/use-cases/contact-accept.use-case.js";
 import type ContactRejectUseCase from "#contact/application/use-cases/contact-reject.use-case.js";
 import type { Request, Response, NextFunction } from "express";
 
@@ -12,17 +13,20 @@ interface Deps {
   contactAddUseCase: ContactAddUseCase;
   contactCancelUseCase: ContactCancelUseCase;
   contactRejectUseCase: ContactRejectUseCase;
+  contactAcceptUseCase: ContactAcceptUseCase;
 }
 
 export default class ContactController {
   private readonly contactAddUseCase: ContactAddUseCase;
   private readonly contactCancelUseCase: ContactCancelUseCase;
   private readonly contactRejectUseCase: ContactRejectUseCase;
+  private readonly contactAcceptUseCase: ContactAcceptUseCase;
 
   constructor(deps: Deps) {
     this.contactAddUseCase = deps.contactAddUseCase;
     this.contactCancelUseCase = deps.contactCancelUseCase;
     this.contactRejectUseCase = deps.contactRejectUseCase;
+    this.contactAcceptUseCase = deps.contactAcceptUseCase;
   }
 
   addContact = async (
@@ -66,6 +70,23 @@ export default class ContactController {
     try {
       const params = contactIdentitySchema.parse(req.params);
       const contact = await this.contactRejectUseCase.execute(
+        res.locals.user,
+        contactIdentityToDomainMapper(params),
+      );
+      res.success(contactGenericToResponseMapper(contact), 200);
+    } catch (err) {
+      next(err);
+    }
+  };
+
+  acceptContact = async (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<void> => {
+    try {
+      const params = contactIdentitySchema.parse(req.params);
+      const contact = await this.contactAcceptUseCase.execute(
         res.locals.user,
         contactIdentityToDomainMapper(params),
       );

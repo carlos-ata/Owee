@@ -14,6 +14,7 @@ import type {
 
 import { contactAddToDbMapper } from "#modules/contact/infrastructure/repositories/mappers/contact-add-to-db.mapper.js";
 import { contactCancelToDbMapper } from "#modules/contact/infrastructure/repositories/mappers/contact-cancel-to-db.mapper.js";
+import { contactAcceptToDbMapper } from "#modules/contact/infrastructure/repositories/mappers/contact-accept-to-db.mapper.js";
 import { contactRejectToDbMapper } from "#modules/contact/infrastructure/repositories/mappers/contact-reject-to-db.mapper.js";
 
 import { contactToDomainMapper } from "#modules/contact/infrastructure/repositories/mappers/contact-to-domain.mapper.js";
@@ -81,7 +82,13 @@ export default class PgsqlContactRepository implements IContactRepository {
   }
 
   async acceptContact(data: ContactAcceptData): Promise<Contact> {
-    throw error.notImplemented("Not implemented");
+    const contact = await this.db.orm.public.Contact.where({
+      id: data.id,
+    }).updateFirst(contactAcceptToDbMapper(data));
+    if (!contact) {
+      throw error.notFound("Contacto no encontrado");
+    }
+    return contactToDomainMapper(contact);
   }
 
   async rejectContact(data: ContactRejectData): Promise<Contact> {

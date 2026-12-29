@@ -38,6 +38,7 @@ import IdempotencyCompleteUseCase from "#idempotency/application/use-cases/idemp
 import ContactAddUseCase from "#contact/application/use-cases/contact-add.use-case.js";
 import ContactCancelUseCase from "#contact/application/use-cases/contact-cancel.use-case.js";
 import ContactRejectUseCase from "#contact/application/use-cases/contact-reject.use-case.js";
+import ContactAcceptUseCase from "#contact/application/use-cases/contact-accept.use-case.js";
 
 import ExpressAuthController from "#auth/infrastructure/http/auth.controller.js";
 import ExpressDebtController from "#debt/infrastructure/http/debt.controller.js";
@@ -75,6 +76,7 @@ interface Cradle {
   contactAddUseCase: ContactAddUseCase;
   contactCancelUseCase: ContactCancelUseCase;
   contactRejectUseCase: ContactRejectUseCase;
+  contactAcceptUseCase: ContactAcceptUseCase;
 
   authController: ExpressAuthController;
   debtController: ExpressDebtController;
@@ -125,6 +127,7 @@ container.register({
   contactAddUseCase: asClass(ContactAddUseCase).singleton(),
   contactCancelUseCase: asClass(ContactCancelUseCase).singleton(),
   contactRejectUseCase: asClass(ContactRejectUseCase).singleton(),
+  contactAcceptUseCase: asClass(ContactAcceptUseCase).singleton(),
 
   authController: asClass(ExpressAuthController).singleton(),
   debtController: asClass(ExpressDebtController).singleton(),
