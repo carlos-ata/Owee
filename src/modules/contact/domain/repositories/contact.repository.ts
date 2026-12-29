@@ -15,5 +15,6 @@ export interface IContactRepository {
   acceptContact(data: ContactAcceptData): Promise<Contact>;
   removeContact(data: ContactRemoveData): Promise<Contact>;
   getContactActiveByPair(data: ContactGetActiveData): Promise<Contact | null>;
+  findById(id: number): Promise<Contact | null>;
   //   getContacts(userId: string, contactId: string): Promise<Contact[]>;
 }

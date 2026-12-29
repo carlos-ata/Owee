@@ -13,6 +13,7 @@ import type {
 } from "#modules/contact/domain/entities/contact.entity.js";
 
 import { contactAddToDbMapper } from "#modules/contact/infrastructure/repositories/mappers/contact-add-to-db.mapper.js";
+import { contactCancelToDbMapper } from "#modules/contact/infrastructure/repositories/mappers/contact-cancel-to-db.mapper.js";
 
 import { contactToDomainMapper } from "#modules/contact/infrastructure/repositories/mappers/contact-to-domain.mapper.js";
 
@@ -31,6 +32,13 @@ export default class PgsqlContactRepository implements IContactRepository {
 
   constructor(deps: Deps) {
     this.db = deps.db;
+  }
+
+  async findById(id: number): Promise<Contact | null> {
+    const contact = await this.db.orm.public.Contact.where((c) =>
+      c.id.eq(id),
+    ).first();
+    return contact ? contactToDomainMapper(contact) : null;
   }
 
   async getContactActiveByPair(
@@ -62,7 +70,13 @@ export default class PgsqlContactRepository implements IContactRepository {
   }
 
   async cancelContact(data: ContactCancelData): Promise<Contact> {
-    throw error.notImplemented("Not implemented");
+    const contact = await this.db.orm.public.Contact.where({
+      id: data.id,
+    }).updateFirst(contactCancelToDbMapper(data));
+    if (!contact) {
+      throw error.notFound("Contacto no encontrado");
+    }
+    return contactToDomainMapper(contact);
   }
 
   async acceptContact(data: ContactAcceptData): Promise<Contact> {

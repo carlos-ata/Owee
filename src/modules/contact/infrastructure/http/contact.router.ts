@@ -6,6 +6,7 @@ import validation from "#infrastructure/middleware/validation.js";
 import type ContactController from "#contact/infrastructure/http/contact.controller.js";
 
 import { contactAddSchema } from "#contact/infrastructure/http/schemas/contact-add.schema.js";
+import { contactIdentitySchema } from "#contact/infrastructure/http/schemas/contact-identity.schema.js";
 
 export default function createContactRouter(controller: ContactController) {
   const router: Router = Router();
@@ -74,6 +75,69 @@ export default function createContactRouter(controller: ContactController) {
     authenticate,
     validation({ body: contactAddSchema }),
     controller.addContact,
+  );
+
+  /**
+   * @openapi
+   * /contact/{id}/cancel:
+   *   patch:
+   *     tags: [Contact]
+   *     summary: Cancelar una solicitud de contacto
+   *     description: >
+   *       Cancela una solicitud pendiente. Solo puede hacerlo quien la envió. No
+   *       borra el registro.
+   *     security:
+   *       - cookieAuth: []
+   *     parameters:
+   *       - in: path
+   *         name: id
+   *         required: true
+   *         schema: { type: integer, minimum: 1 }
+   *         description: Id de la solicitud de contacto
+   *     responses:
+   *       200:
+   *         description: Solicitud cancelada
+   *         content:
+   *           application/json:
+   *             schema:
+   *               allOf:
+   *                 - $ref: '#/components/schemas/ApiSuccess'
+   *                 - type: object
+   *                   properties:
+   *                     data:
+   *                       $ref: '#/components/schemas/ContactResponse'
+   *       400:
+   *         description: >
+   *           El `id` no pasó la validación de Zod, la solicitud no existe, o ya
+   *           fue respondida o cancelada.
+   *         content:
+   *           application/json:
+   *             schema:
+   *               oneOf:
+   *                 - $ref: '#/components/schemas/ValidationError'
+   *                 - $ref: '#/components/schemas/ApiError'
+   *       401:
+   *         $ref: '#/components/responses/Unauthorized'
+   *       403:
+   *         description: El usuario autenticado no es quien envió la solicitud
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/ApiError'
+   *       409:
+   *         description: >
+   *           La operación chocó con otra transacción simultánea y no se pudo
+   *           completar tras varios intentos.
+   *         content:
+   *           application/json:
+   *             schema:
+   *               $ref: '#/components/schemas/ApiError'
+   */
+  router.patch(
+    "/:id/cancel",
+    authenticate,
+    validation({ params: contactIdentitySchema }),
+    controller.cancelContact,
   );
 
   return router;
