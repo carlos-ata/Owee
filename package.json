@@ -62,6 +62,7 @@
     "#debt/*": "./src/modules/debt/*",
     "#balance/*": "./src/modules/balance/*",
     "#payment/*": "./src/modules/payment/*",
-    "#idempotency/*": "./src/modules/idempotency/*"
+    "#idempotency/*": "./src/modules/idempotency/*",
+    "#contact/*": "./src/modules/contact/*"
   }
 }

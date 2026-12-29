@@ -1,0 +1,291 @@
+{
+  "info": {
+    "name": "Owee API",
+    "description": "Colección de todos los endpoints de Owee con payloads precargados.\n\nFlujo sugerido: Auth > Sign up → Sign in (la cookie de sesión de Better Auth se guarda sola en el cookie jar de Postman) → resto de carpetas.\n\nVariables de colección: baseUrl, partyId (id de la contraparte), debtId (se rellena sola al crear una deuda).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000/api/v1" },
+    { "key": "partyId", "value": "REEMPLAZA_CON_ID_DE_LA_CONTRAPARTE" },
+    { "key": "debtId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Sign up",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user\": {\n    \"name\": \"Carlos\",\n    \"lastNames\": \"Pérez Gómez\",\n    \"email\": \"carlos@example.com\",\n    \"password\": \"Password123!\"\n  }\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/auth/sign-up", "host": ["{{baseUrl}}"], "path": ["auth", "sign-up"] }
+          }
+        },
+        {
+          "name": "Sign in",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user\": {\n    \"email\": \"carlos@example.com\",\n    \"password\": \"Password123!\"\n  }\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/auth/sign-in", "host": ["{{baseUrl}}"], "path": ["auth", "sign-in"] }
+          }
+        },
+        {
+          "name": "Sign out",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/auth/sign-out", "host": ["{{baseUrl}}"], "path": ["auth", "sign-out"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Debt",
+      "item": [
+        {
+          "name": "Crear deuda con contraparte (PAYABLE)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Guarda el id de la deuda creada para usarlo en confirm/cancel/payment",
+                  "try {",
+                  "  const json = pm.response.json();",
+                  "  const id = json && json.data && (json.data.id ?? json.data.debtId);",
+                  "  if (id !== undefined) pm.collectionVariables.set('debtId', String(id));",
+                  "} catch (e) {}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"debt\": {\n    \"partyId\": \"{{partyId}}\",\n    \"type\": \"PAYABLE\",\n    \"description\": \"Cena del viernes\",\n    \"amount\": \"250.50\"\n  }\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/debt", "host": ["{{baseUrl}}"], "path": ["debt"] }
+          }
+        },
+        {
+          "name": "Crear deuda con contraparte (RECEIVABLE)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "try {",
+                  "  const json = pm.response.json();",
+                  "  const id = json && json.data && (json.data.id ?? json.data.debtId);",
+                  "  if (id !== undefined) pm.collectionVariables.set('debtId', String(id));",
+                  "} catch (e) {}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"debt\": {\n    \"partyId\": \"{{partyId}}\",\n    \"type\": \"RECEIVABLE\",\n    \"description\": \"Préstamo para la renta\",\n    \"amount\": \"1000.00\"\n  }\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/debt", "host": ["{{baseUrl}}"], "path": ["debt"] }
+          }
+        },
+        {
+          "name": "Crear deuda personal (PAYABLE sin partyId)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "try {",
+                  "  const json = pm.response.json();",
+                  "  const id = json && json.data && (json.data.id ?? json.data.debtId);",
+                  "  if (id !== undefined) pm.collectionVariables.set('debtId', String(id));",
+                  "} catch (e) {}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"debt\": {\n    \"type\": \"PAYABLE\",\n    \"description\": \"Tarjeta de crédito\",\n    \"amount\": \"3200.00\"\n  }\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/debt", "host": ["{{baseUrl}}"], "path": ["debt"] }
+          }
+        },
+        {
+          "name": "Confirmar deuda",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/debt/{{debtId}}/confirm", "host": ["{{baseUrl}}"], "path": ["debt", "{{debtId}}", "confirm"] }
+          }
+        },
+        {
+          "name": "Cancelar deuda",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/debt/{{debtId}}", "host": ["{{baseUrl}}"], "path": ["debt", "{{debtId}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Balance",
+      "item": [
+        {
+          "name": "Saldo del usuario",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/balance", "host": ["{{baseUrl}}"], "path": ["balance"] }
+          }
+        },
+        {
+          "name": "Saldo por contraparte",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/balance/counterpartie", "host": ["{{baseUrl}}"], "path": ["balance", "counterpartie"] }
+          }
+        },
+        {
+          "name": "Detalle personal",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/balance/personal", "host": ["{{baseUrl}}"], "path": ["balance", "personal"] }
+          }
+        },
+        {
+          "name": "Detalle con contraparte (PAYABLE)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/balance/counterpartie/{{partyId}}?type=PAYABLE",
+              "host": ["{{baseUrl}}"],
+              "path": ["balance", "counterpartie", "{{partyId}}"],
+              "query": [{ "key": "type", "value": "PAYABLE", "description": "PAYABLE | RECEIVABLE" }]
+            }
+          }
+        },
+        {
+          "name": "Detalle con contraparte (RECEIVABLE)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/balance/counterpartie/{{partyId}}?type=RECEIVABLE",
+              "host": ["{{baseUrl}}"],
+              "path": ["balance", "counterpartie", "{{partyId}}"],
+              "query": [{ "key": "type", "value": "RECEIVABLE", "description": "PAYABLE | RECEIVABLE" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Payment",
+      "item": [
+        {
+          "name": "Pago a contraparte",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}", "description": "Opcional. Reutiliza la misma clave para probar el replay (header Idempotent-Replayed)." }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"payment\": {\n    \"amount\": \"100.00\",\n    \"creditorId\": \"{{partyId}}\",\n    \"debts\": [\n      { \"debtId\": {{debtId}}, \"amount\": \"100.00\" }\n    ]\n  }\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/payment", "host": ["{{baseUrl}}"], "path": ["payment"] }
+          }
+        },
+        {
+          "name": "Pago personal",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}", "description": "Opcional." }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"payment\": {\n    \"amount\": \"500.00\",\n    \"creditorId\": null,\n    \"debts\": [\n      { \"debtId\": {{debtId}}, \"amount\": \"500.00\" }\n    ]\n  }\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/payment/personal", "host": ["{{baseUrl}}"], "path": ["payment", "personal"] }
+          }
+        },
+        {
+          "name": "Pago unificado",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{$guid}}", "description": "Opcional." }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"payment\": {\n    \"amount\": \"100.00\",\n    \"creditorId\": \"{{partyId}}\"\n  }\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": { "raw": "{{baseUrl}}/payment/unified", "host": ["{{baseUrl}}"], "path": ["payment", "unified"] }
+          }
+        },
+        {
+          "name": "Resumen de pagos personales",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/payment/personal", "host": ["{{baseUrl}}"], "path": ["payment", "personal"] }
+          }
+        },
+        {
+          "name": "Resumen de pagos con contraparte",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/payment/counterpartie/{{partyId}}", "host": ["{{baseUrl}}"], "path": ["payment", "counterpartie", "{{partyId}}"] }
+          }
+        },
+        {
+          "name": "Saldo unificado con contraparte",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/payment/counterpartie/{{partyId}}/unified", "host": ["{{baseUrl}}"], "path": ["payment", "counterpartie", "{{partyId}}", "unified"] }
+          }
+        }
+      ]
+    }
+  ]
+}

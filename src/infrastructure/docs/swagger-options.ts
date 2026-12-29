@@ -20,6 +20,7 @@ export default {
       { name: "Debt", description: "Deudas: crear, confirmar, cancelar" },
       { name: "Balance", description: "Saldo del usuario autenticado" },
       { name: "Payment", description: "Pagos y resumen de pagos por contraparte" },
+      { name: "Contact", description: "Solicitudes de contacto entre usuarios" },
     ],
     components: {
       securitySchemes: {

@@ -12,6 +12,15 @@ enum DebtStatus {
   Inactive = "I"
 }
 
+enum ContactStatus {
+  @@type("pg/text@1")
+  Pending   = "P"
+  Accepted  = "A"
+  Rejected  = "R"
+  Cancelled = "C"
+  Ended     = "E"
+}
+
 model User {
   id            String            @id(map: "user_pkey")
   name          String
@@ -150,6 +159,34 @@ model PaymentDetail {
   @@check(expression: sql`amount > 0`, name: "payment_detail_amount_positive")
 
   @@map("payment_detail")
+}
+
+model Contact {
+  id          Int                @id @default(autoincrement())
+  requesterId String             @map("requester_id")
+  addresseeId String             @map("addressee_id")
+  endedById   String?            @map("ended_by_id")
+  status      ContactStatus
+  createdAt   TimestamptzString  @default(now()) @map("created_at")
+  respondedAt TimestamptzString? @map("responded_at")
+  endedAt     TimestamptzString? @map("ended_at")
+  updatedAt   TimestamptzString  @default(now()) @map("updated_at")
+
+  requester   User               @relation("ContactRequester", fields: [requesterId], references: [id])
+  addressee   User               @relation("ContactAddressee", fields: [addresseeId], references: [id])
+  endedBy     User?              @relation("ContactEndedBy", fields: [endedById], references: [id])
+
+  @@index([requesterId])
+  @@index([addresseeId])
+  @@index([endedById])
+  // One live (pending or accepted) row per pair of users, in either direction.
+  @@index(expression: sql`LEAST(requester_id, addressee_id), GREATEST(requester_id, addressee_id)`, unique: true, where: sql`status IN ('P', 'A')`, name: "contact_live_pair")
+  @@check(expression: sql`requester_id <> addressee_id`, name: "contact_not_self")
+  @@check(expression: sql`(status = 'P') = (responded_at IS NULL)`, name: "contact_responded_at_matches_status")
+  @@check(expression: sql`(status = 'E') = (ended_at IS NOT NULL)`, name: "contact_ended_at_matches_status")
+  @@check(expression: sql`(status = 'E') = (ended_by_id IS NOT NULL)`, name: "contact_ended_by_matches_status")
+  @@check(expression: sql`ended_by_id IN (requester_id, addressee_id)`, name: "contact_ended_by_is_member")
+  @@map("contact")
 }
 
 model Idempotency {

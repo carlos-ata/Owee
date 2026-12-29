@@ -8,6 +8,10 @@
       "model": "Account",
       "namespace": "public"
     },
+    "contact": {
+      "model": "Contact",
+      "namespace": "public"
+    },
     "debt": {
       "model": "Debt",
       "namespace": "public"
@@ -49,6 +53,31 @@
     "namespaces": {
       "public": {
         "enum": {
+          "ContactStatus": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "Pending",
+                "value": "P"
+              },
+              {
+                "name": "Accepted",
+                "value": "A"
+              },
+              {
+                "name": "Rejected",
+                "value": "R"
+              },
+              {
+                "name": "Cancelled",
+                "value": "C"
+              },
+              {
+                "name": "Ended",
+                "value": "E"
+              }
+            ]
+          },
           "DebtStatus": {
             "codecId": "pg/text@1",
             "members": [
@@ -294,6 +323,162 @@
               },
               "namespaceId": "public",
               "table": "v_confirmed_payment"
+            }
+          },
+          "Contact": {
+            "fields": {
+              "addresseeId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "endedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "endedById": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "requesterId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "respondedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "ContactStatus",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "addressee": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "addresseeId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              },
+              "endedBy": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "endedById"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              },
+              "requester": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "requesterId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "addresseeId": {
+                  "column": "addressee_id"
+                },
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "endedAt": {
+                  "column": "ended_at"
+                },
+                "endedById": {
+                  "column": "ended_by_id"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "requesterId": {
+                  "column": "requester_id"
+                },
+                "respondedAt": {
+                  "column": "responded_at"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "updatedAt": {
+                  "column": "updated_at"
+                }
+              },
+              "namespaceId": "public",
+              "table": "contact"
             }
           },
           "Debt": {
@@ -1537,6 +1722,203 @@
               },
               "uniques": []
             },
+            "contact": {
+              "checks": [
+                {
+                  "expression": "(status = 'E') = (ended_at IS NOT NULL)",
+                  "name": "contact_ended_at_matches_status_46365579",
+                  "prefix": "contact_ended_at_matches_status"
+                },
+                {
+                  "expression": "ended_by_id IN (requester_id, addressee_id)",
+                  "name": "contact_ended_by_is_member_392a64e5",
+                  "prefix": "contact_ended_by_is_member"
+                },
+                {
+                  "expression": "(status = 'E') = (ended_by_id IS NOT NULL)",
+                  "name": "contact_ended_by_matches_status_91fcd577",
+                  "prefix": "contact_ended_by_matches_status"
+                },
+                {
+                  "expression": "requester_id <> addressee_id",
+                  "name": "contact_not_self_9c98cb4f",
+                  "prefix": "contact_not_self"
+                },
+                {
+                  "expression": "(status = 'P') = (responded_at IS NULL)",
+                  "name": "contact_responded_at_matches_status_7493e7f8",
+                  "prefix": "contact_responded_at_matches_status"
+                },
+                {
+                  "expression": "\"status\" IN ('P', 'A', 'R', 'C', 'E')",
+                  "name": "contact_status_check_ae3e74c9",
+                  "prefix": "contact_status_check"
+                }
+              ],
+              "columns": {
+                "addressee_id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "created_at": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "ended_at": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true
+                },
+                "ended_by_id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "requester_id": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "responded_at": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ContactStatus",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "updated_at": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "contact_addressee_id_idx_f39f06f5"
+                  },
+                  "source": {
+                    "columns": [
+                      "addressee_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "contact"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "contact_ended_by_id_idx_d8ce304f"
+                  },
+                  "source": {
+                    "columns": [
+                      "ended_by_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "contact"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "user"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "contact_requester_id_idx_bfe3ec03"
+                  },
+                  "source": {
+                    "columns": [
+                      "requester_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "contact"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "user"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "addressee_id"
+                  ],
+                  "name": "contact_addressee_id_idx_f39f06f5",
+                  "prefix": "contact_addressee_id_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "ended_by_id"
+                  ],
+                  "name": "contact_ended_by_id_idx_d8ce304f",
+                  "prefix": "contact_ended_by_id_idx",
+                  "unique": false
+                },
+                {
+                  "expression": "LEAST(requester_id, addressee_id), GREATEST(requester_id, addressee_id)",
+                  "name": "contact_live_pair_e95340a8",
+                  "prefix": "contact_live_pair",
+                  "unique": true,
+                  "where": "status IN ('P', 'A')"
+                },
+                {
+                  "columns": [
+                    "requester_id"
+                  ],
+                  "name": "contact_requester_id_idx_bfe3ec03",
+                  "prefix": "contact_requester_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "debt": {
               "checks": [
                 {
@@ -2540,6 +2922,16 @@
             }
           },
           "valueSet": {
+            "ContactStatus": {
+              "kind": "valueSet",
+              "values": [
+                "P",
+                "A",
+                "R",
+                "C",
+                "E"
+              ]
+            },
             "DebtStatus": {
               "kind": "valueSet",
               "values": [
@@ -2553,7 +2945,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "41b6519b60556fbc1d1ec08007ad15c1943fbaa262db71e0dbff50bf4bbf0b03"
+    "storageHash": "dea1cdbe07fbb5ff637d3e88adbe2c3838993f642f614587865027aa0cf3323e"
   },
   "requiredCapabilities": [
     "conn.interactiveTransactions",

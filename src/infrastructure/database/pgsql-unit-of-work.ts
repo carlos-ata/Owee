@@ -14,6 +14,7 @@ import PgSqlAuthRepository from "#auth/infrastructure/repositories/pgsql-auth.re
 import PgSqlDebtRepository from "#debt/infrastructure/repositories/pgsql-debt.repository.js";
 import PgSqlBalanceRepository from "#balance/infrastructure/repositories/pgsql-balance.repository.js";
 import PgSqlPaymentRepository from "#payment/infrastructure/repositories/pgsql-payment.repository.js";
+import PgSqlContactRepository from "#contact/infrastructure/repositories/pgsql-contact.repository.js";
 
 const MAX_ATTEMPTS = 3;
 
@@ -59,6 +60,7 @@ export default class PgSqlUnitOfWork implements IUnitOfWork {
               debtRepository: new PgSqlDebtRepository({ db: client }),
               balanceRepository: new PgSqlBalanceRepository({ db: client }),
               paymentRepository: new PgSqlPaymentRepository({ db: client }),
+              contactRepository: new PgSqlContactRepository({ db: client }),
             });
           },
           { isolationLevel: IsolationLevel.Serializable },
