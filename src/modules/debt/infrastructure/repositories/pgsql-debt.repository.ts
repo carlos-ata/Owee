@@ -50,7 +50,7 @@ export default class PgSqlDebtRepository implements IDebtRepository {
   async cancel(data: DebtCancelData): Promise<void> {
     const debt = await this.db.orm.public.Debt.where({
       id: data.id,
-    }).update(debtCancelToDbMapper(data));
+    }).updateFirst(debtCancelToDbMapper(data));
     if (!debt) {
       throw error.notFound("Deuda no encontrada");
     }
@@ -59,7 +59,7 @@ export default class PgSqlDebtRepository implements IDebtRepository {
   async confirm(data: DebtConfirmData): Promise<Debt> {
     const debt = await this.db.orm.public.Debt.where({
       id: data.id,
-    }).update(debtConfirmToDbMapper(data));
+    }).updateFirst(debtConfirmToDbMapper(data));
     if (!debt) {
       throw error.notFound("Deuda no encontrada");
     }

@@ -66,7 +66,7 @@ export default class PgSqlIdempotencyRepository implements IIdempotencyRepositor
     await this.db.orm.public.Idempotency.where({
       userId: data.userId,
       key: data.key,
-    }).update(idempotencyCompleteToDbMapper(data));
+    }).updateFirst(idempotencyCompleteToDbMapper(data));
   }
 
   async release(userId: string, key: string): Promise<void> {

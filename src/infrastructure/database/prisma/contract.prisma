@@ -1,5 +1,11 @@
 // use prisma-8
 // Contract inferred from the live database schema. Edit as needed, then run `prisma contract emit`.
+
+capabilities {
+  +postgres18
+  +postgresDriver
+}
+
 enum DebtStatus {
   @@type("pg/text@1")
   Active = "A"
@@ -77,7 +83,7 @@ model Debt {
   creditorId       String?           @map("creditor_id")
   reconciledIntoId Int?              @map("reconciled_into_id")
   description      String
-  amount           Numeric(12, 2)
+  amount           Decimal(precision: 12, scale: 2, as: string)
 
   isSettled        Boolean           @default(false) @map("is_settled")
   isConfirmed      Boolean?          @map("is_confirmed")
@@ -106,7 +112,7 @@ model Debt {
 
 model Payment {
   id          Int               @id @default(autoincrement())
-  amount      Numeric(12, 2)
+  amount      Decimal(precision: 12, scale: 2, as: string)
   isConfirmed Boolean?          @map("is_confirmed")
   creatorId   String            @map("creator_id")
   debtorId    String            @map("debtor_id")
@@ -133,7 +139,7 @@ model PaymentDetail {
   id        Int            @id @default(autoincrement())
   paymentId Int            @map("payment_id")
   debtId    Int            @map("debt_id")
-  amount    Numeric(12, 2)
+  amount    Decimal(precision: 12, scale: 2, as: string)
 
   payment   Payment        @relation("PaymentDetailPayment", fields: [paymentId], references: [id])
   debt      Debt           @relation("PaymentDetailDebt", fields: [debtId], references: [id])

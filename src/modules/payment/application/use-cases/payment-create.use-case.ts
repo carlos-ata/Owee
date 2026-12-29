@@ -10,86 +10,85 @@ import { toCents } from "#domain/shared/functions/money.js";
 import type { PaymentCreateDTO } from "#payment/application/dto/payment-create.dto.js";
 
 import { DebtType } from "#debt/domain/entities/debt.entity.js";
+import type { IUnitOfWork } from "#domain/shared/unit-of-work.js";
 
 interface Deps {
-  paymentRepository: IPaymentRepository;
-  balanceRepository: IBalanceRepository;
-  authRepository: IAuthRepository;
+  unitOfWork: IUnitOfWork;
 }
 
 export default class PaymentCreateUseCase {
-  private readonly paymentRepository: IPaymentRepository;
-  private readonly balanceRepository: IBalanceRepository;
-  private readonly authRepository: IAuthRepository;
+  private readonly unitOfWork: IUnitOfWork;
 
   constructor(deps: Deps) {
-    this.paymentRepository = deps.paymentRepository;
-    this.balanceRepository = deps.balanceRepository;
-    this.authRepository = deps.authRepository;
+    this.unitOfWork = deps.unitOfWork;
   }
 
   async execute(user: User, paymentData: PaymentCreateDTO) {
-    if (paymentData.creditorId !== null) {
-      const validPartyUser = await this.authRepository.findById(
-        paymentData.creditorId,
-      );
+    return this.unitOfWork.run(
+      async ({ paymentRepository, balanceRepository, authRepository }) => {
+        if (paymentData.creditorId !== null) {
+          const validPartyUser = await authRepository.findById(
+            paymentData.creditorId,
+          );
 
-      if (!validPartyUser)
-        throw error.notFound("El usuario de la otra parte no existe");
-    }
+          if (!validPartyUser)
+            throw error.notFound("El usuario de la otra parte no existe");
+        }
 
-    const balance = await this.balanceRepository.getBalanceDetailByPerson(
-      user.id,
-      paymentData.creditorId,
-      DebtType.PAYABLE,
-    );
-
-    const conceptsById = new Map(
-      balance.concepts.map((concept) => [concept.id, concept]),
-    );
-
-    const details: PaymentDetailCreateProps[] = [];
-    let detailsTotal = 0;
-
-    for (const detail of paymentData.details) {
-      const concept = conceptsById.get(detail.debtId);
-
-      if (!concept) {
-        throw error.badRequest(
-          `La deuda ${detail.debtId} no existe en el balance`,
+        const balance = await balanceRepository.getBalanceDetailByPerson(
+          user.id,
+          paymentData.creditorId,
+          DebtType.PAYABLE,
         );
-      }
 
-      const detailCents = toCents(detail.amount);
-
-      if (detailCents > toCents(concept.remainingAmount)) {
-        throw error.badRequest(
-          `El monto de la deuda ${detail.debtId} excede lo pendiente (${concept.remainingAmount})`,
+        const conceptsById = new Map(
+          balance.concepts.map((concept) => [concept.id, concept]),
         );
-      }
 
-      detailsTotal += detailCents;
+        const details: PaymentDetailCreateProps[] = [];
+        let detailsTotal = 0;
 
-      details.push({
-        debtId: detail.debtId,
-        amount: detail.amount,
-        type: concept.type,
-      });
-    }
+        for (const detail of paymentData.details) {
+          const concept = conceptsById.get(detail.debtId);
 
-    if (detailsTotal !== toCents(paymentData.amount)) {
-      throw error.badRequest(
-        "El monto del pago no coincide con la suma de los detalles",
-      );
-    }
+          if (!concept) {
+            throw error.badRequest(
+              `La deuda ${detail.debtId} no existe en el balance`,
+            );
+          }
 
-    const payment = Payment.create({
-      creatorId: user.id,
-      debtorId: user.id,
-      creditorId: paymentData.creditorId,
-      details,
-    });
+          const detailCents = toCents(detail.amount);
 
-    return this.paymentRepository.create(payment);
+          if (detailCents > toCents(concept.remainingAmount)) {
+            throw error.badRequest(
+              `El monto de la deuda ${detail.debtId} excede lo pendiente (${concept.remainingAmount})`,
+            );
+          }
+
+          detailsTotal += detailCents;
+
+          details.push({
+            debtId: detail.debtId,
+            amount: detail.amount,
+            type: concept.type,
+          });
+        }
+
+        if (detailsTotal !== toCents(paymentData.amount)) {
+          throw error.badRequest(
+            "El monto del pago no coincide con la suma de los detalles",
+          );
+        }
+
+        const payment = Payment.create({
+          creatorId: user.id,
+          debtorId: user.id,
+          creditorId: paymentData.creditorId,
+          details,
+        });
+
+        return paymentRepository.create(payment);
+      },
+    );
   }
 }

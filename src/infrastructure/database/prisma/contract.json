@@ -1,8 +1,8 @@
 {
-  "schemaVersion": "1",
+  "formatVersion": 1,
   "targetFamily": "sql",
   "target": "postgres",
-  "profileHash": "3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2",
+  "profileHash": "920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7",
   "roots": {
     "account": {
       "model": "Account",
@@ -227,15 +227,18 @@
               "amount": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/numeric@1",
+                  "codecId": "pg/numeric-bignumber@1",
                   "kind": "scalar"
                 }
               },
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-temporal@1",
-                  "kind": "scalar"
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
                 }
               },
               "debtId": {
@@ -255,7 +258,7 @@
               "paymentDetailAmount": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/numeric@1",
+                  "codecId": "pg/numeric-bignumber@1",
                   "kind": "scalar"
                 }
               },
@@ -534,15 +537,18 @@
               "amount": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/numeric@1",
+                  "codecId": "pg/numeric-bignumber@1",
                   "kind": "scalar"
                 }
               },
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-temporal@1",
-                  "kind": "scalar"
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
                 }
               },
               "creatorId": {
@@ -611,15 +617,18 @@
               "totalPaid": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/numeric@1",
+                  "codecId": "pg/numeric-bignumber@1",
                   "kind": "scalar"
                 }
               },
               "updatedAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/timestamptz-temporal@1",
-                  "kind": "scalar"
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
                 }
               }
             },
@@ -1658,11 +1667,11 @@
                 },
                 {
                   "index": {
-                    "name": "debt_debtor_id_idx_246b4ab7"
+                    "name": "debt_creditor_id_idx_45952c81"
                   },
                   "source": {
                     "columns": [
-                      "debtor_id"
+                      "creditor_id"
                     ],
                     "namespaceId": "public",
                     "tableName": "debt"
@@ -1677,11 +1686,11 @@
                 },
                 {
                   "index": {
-                    "name": "debt_creditor_id_idx_45952c81"
+                    "name": "debt_debtor_id_idx_246b4ab7"
                   },
                   "source": {
                     "columns": [
-                      "creditor_id"
+                      "debtor_id"
                     ],
                     "namespaceId": "public",
                     "tableName": "debt"
@@ -1993,11 +2002,11 @@
                 },
                 {
                   "index": {
-                    "name": "payment_debtor_id_idx_246b4ab7"
+                    "name": "payment_creditor_id_idx_45952c81"
                   },
                   "source": {
                     "columns": [
-                      "debtor_id"
+                      "creditor_id"
                     ],
                     "namespaceId": "public",
                     "tableName": "payment"
@@ -2012,11 +2021,11 @@
                 },
                 {
                   "index": {
-                    "name": "payment_creditor_id_idx_45952c81"
+                    "name": "payment_debtor_id_idx_246b4ab7"
                   },
                   "source": {
                     "columns": [
-                      "creditor_id"
+                      "debtor_id"
                     ],
                     "namespaceId": "public",
                     "tableName": "payment"
@@ -2104,25 +2113,6 @@
               "foreignKeys": [
                 {
                   "index": {
-                    "name": "payment_detail_payment_id_idx_7931cf41"
-                  },
-                  "source": {
-                    "columns": [
-                      "payment_id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "payment_detail"
-                  },
-                  "target": {
-                    "columns": [
-                      "id"
-                    ],
-                    "namespaceId": "public",
-                    "tableName": "payment"
-                  }
-                },
-                {
-                  "index": {
                     "name": "payment_detail_debt_id_idx_164409af"
                   },
                   "source": {
@@ -2138,6 +2128,25 @@
                     ],
                     "namespaceId": "public",
                     "tableName": "debt"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "payment_detail_payment_id_idx_7931cf41"
+                  },
+                  "source": {
+                    "columns": [
+                      "payment_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "payment_detail"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "payment"
                   }
                 }
               ],
@@ -2343,14 +2352,17 @@
             "v_confirmed_payment": {
               "columns": {
                 "amount": {
-                  "codecId": "pg/numeric@1",
+                  "codecId": "pg/numeric-bignumber@1",
                   "dataType": "pg/numeric",
                   "nullable": false
                 },
                 "created_at": {
-                  "codecId": "pg/timestamptz-temporal@1",
+                  "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
-                  "nullable": false
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
                 },
                 "debt_id": {
                   "codecId": "pg/int4@1",
@@ -2363,7 +2375,7 @@
                   "nullable": false
                 },
                 "payment_detail_amount": {
-                  "codecId": "pg/numeric@1",
+                  "codecId": "pg/numeric-bignumber@1",
                   "dataType": "pg/numeric",
                   "nullable": false
                 },
@@ -2386,14 +2398,17 @@
             "v_debt_balance": {
               "columns": {
                 "amount": {
-                  "codecId": "pg/numeric@1",
+                  "codecId": "pg/numeric-bignumber@1",
                   "dataType": "pg/numeric",
                   "nullable": false
                 },
                 "created_at": {
-                  "codecId": "pg/timestamptz-temporal@1",
+                  "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
-                  "nullable": false
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
                 },
                 "creator_id": {
                   "codecId": "pg/text@1",
@@ -2441,14 +2456,17 @@
                   "nullable": false
                 },
                 "total_paid": {
-                  "codecId": "pg/numeric@1",
+                  "codecId": "pg/numeric-bignumber@1",
                   "dataType": "pg/numeric",
                   "nullable": false
                 },
                 "updated_at": {
-                  "codecId": "pg/timestamptz-temporal@1",
+                  "codecId": "pg/timestamptz-date@1",
                   "dataType": "pg/timestamptz",
-                  "nullable": false
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
                 }
               },
               "control": "observed",
@@ -2535,35 +2553,33 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "35b1c38201874f07e8ac5eaa37f5a0a4da342aafa802c7884d963da575b06415"
+    "storageHash": "41b6519b60556fbc1d1ec08007ad15c1943fbaa262db71e0dbff50bf4bbf0b03"
   },
-  "capabilities": {
-    "postgres": {
-      "distinctOn": true,
-      "forKeyShare": true,
-      "forNoKeyUpdate": true,
-      "jsonAgg": true,
-      "lateral": true,
-      "limit": true,
-      "orderBy": true,
-      "returning": true
-    },
-    "sql": {
-      "checkConstraint": true,
-      "defaultInInsert": true,
-      "enums": true,
-      "forShare": true,
-      "forUpdate": true,
-      "insertOnConflictSkip": true,
-      "insertOnConflictWithoutTarget": true,
-      "lateral": true,
-      "lockNowait": true,
-      "lockOf": true,
-      "lockSkipLocked": true,
-      "returning": true,
-      "scalarList": true
-    }
-  },
+  "requiredCapabilities": [
+    "conn.interactiveTransactions",
+    "db.checkConstraint",
+    "db.defaultInInsert",
+    "db.distinctOn",
+    "db.forKeyShare",
+    "db.forNoKeyUpdate",
+    "db.forShare",
+    "db.forUpdate",
+    "db.fullJoin",
+    "db.indexNullsOrder",
+    "db.insertOnConflictSkip",
+    "db.insertOnConflictTarget",
+    "db.insertOnConflictWithoutTarget",
+    "db.jsonAgg",
+    "db.jsonAggWithoutTruncation",
+    "db.lateral",
+    "db.lockNowait",
+    "db.lockOf",
+    "db.lockSkipLocked",
+    "db.outerReferencesInDerivedTables",
+    "db.returning",
+    "db.rightJoin",
+    "db.scalarList"
+  ],
   "extensions": {},
   "meta": {},
   "_generated": {
