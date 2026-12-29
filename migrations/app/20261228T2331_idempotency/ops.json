@@ -1,0 +1,203 @@
+[
+  {
+    "id": "table.idempotency",
+    "label": "Create table \"idempotency\"",
+    "summary": "Creates table \"idempotency\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "idempotency"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"idempotency\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"idempotency\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"idempotency\"",
+        "sql": "CREATE TABLE \"public\".\"idempotency\" (\n  \"completed_at\" timestamptz,\n  \"created_at\" timestamptz DEFAULT (now()) NOT NULL,\n  \"expires_at\" timestamptz NOT NULL,\n  \"id\" SERIAL NOT NULL,\n  \"key\" text NOT NULL,\n  \"method\" text NOT NULL,\n  \"request_hash\" text NOT NULL,\n  \"response_body\" json,\n  \"response_status\" int4,\n  \"route\" text NOT NULL,\n  \"status\" text NOT NULL,\n  \"user_id\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"idempotency_completed_has_response_9f6e9bab\" CHECK (status <> 'C' OR response_status IS NOT NULL),\n  CONSTRAINT \"idempotency_status_valid_17b59fde\" CHECK (status IN ('P', 'C'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"idempotency\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"idempotency\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.idempotency.idempotency_user_id_key_key",
+    "label": "Add unique constraint on \"idempotency\" (user_id, key)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "idempotency_user_id_key_key",
+        "table": "idempotency"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"idempotency_user_id_key_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "idempotency_user_id_key_key",
+          "public",
+          "\"public\".\"idempotency\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"idempotency_user_id_key_key\"",
+        "sql": "ALTER TABLE \"public\".\"idempotency\" ADD CONSTRAINT \"idempotency_user_id_key_key\" UNIQUE (\"user_id\", \"key\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"idempotency_user_id_key_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "idempotency_user_id_key_key",
+          "public",
+          "\"public\".\"idempotency\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.idempotency.idempotency_expires_at_idx_35365ada",
+    "label": "Create index \"idempotency_expires_at_idx_35365ada\" on \"idempotency\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "idempotency_expires_at_idx_35365ada",
+        "table": "idempotency"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"idempotency_expires_at_idx_35365ada\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"idempotency_expires_at_idx_35365ada\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"idempotency_expires_at_idx_35365ada\"",
+        "sql": "CREATE INDEX \"idempotency_expires_at_idx_35365ada\" ON \"public\".\"idempotency\" (\"expires_at\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"idempotency_expires_at_idx_35365ada\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"idempotency_expires_at_idx_35365ada\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.idempotency.idempotency_user_id_idx_6c952402",
+    "label": "Create index \"idempotency_user_id_idx_6c952402\" on \"idempotency\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "idempotency_user_id_idx_6c952402",
+        "table": "idempotency"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"idempotency_user_id_idx_6c952402\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"idempotency_user_id_idx_6c952402\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"idempotency_user_id_idx_6c952402\"",
+        "sql": "CREATE INDEX \"idempotency_user_id_idx_6c952402\" ON \"public\".\"idempotency\" (\"user_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"idempotency_user_id_idx_6c952402\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"idempotency_user_id_idx_6c952402\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.idempotency.idempotency_user_id_fkey",
+    "label": "Add foreign key \"idempotency_user_id_fkey\" on \"idempotency\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "idempotency_user_id_fkey",
+        "table": "idempotency"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"idempotency_user_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "idempotency_user_id_fkey",
+          "public",
+          "\"public\".\"idempotency\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"idempotency_user_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"idempotency\"\nADD CONSTRAINT \"idempotency_user_id_fkey\"\nFOREIGN KEY (\"user_id\")\nREFERENCES \"public\".\"user\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"idempotency_user_id_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "idempotency_user_id_fkey",
+          "public",
+          "\"public\".\"idempotency\""
+        ]
+      }
+    ]
+  }
+]

@@ -186,9 +186,10 @@ The registration name is the **camelCase of the class name without its technolog
 prefix**: `PgSqlDebtRepository` → `debtRepository`, `ExpressDebtController` →
 `debtController`, `DebtCreateUseCase` → `debtCreateUseCase`.
 
-> `authenticate` (`infrastructure/middleware/auth.ts`) resolves from the container
-> directly because it's a global middleware, not an injected class. It is the **only**
-> allowed exception to "don't use the container as a service locator."
+> `authenticate` (`infrastructure/middleware/auth.ts`) and `idempotency`
+> (`infrastructure/middleware/idempotency.ts`) resolve from the container directly
+> because they're global middlewares, not injected classes. They are the **only**
+> allowed exceptions to "don't use the container as a service locator."
 
 ---
 

@@ -2,7 +2,7 @@
 // Contract inferred from the live database schema. Edit as needed, then run `prisma contract emit`.
 enum DebtStatus {
   @@type("pg/text@1")
-  Active   = "A"
+  Active = "A"
   Inactive = "I"
 }
 
@@ -18,6 +18,7 @@ model User {
   status        String
   accounts      Account[]
   sessions      Session[]
+  idempotencies Idempotency[]
 
   @@map("user")
 }
@@ -70,80 +71,72 @@ model Verification {
 }
 
 model Debt {
-  id          Int            @id @default(autoincrement())
-  creatorId   String         @map("creator_id")
-  debtorId    String        @map("debtor_id")
-  creditorId    String?      @map("creditor_id")
-  reconciledIntoId Int?         @map("reconciled_into_id")  
-  description String
-  amount      Numeric(12, 2)
-  
-  isSettled   Boolean        @default(false) @map("is_settled")
-  isConfirmed Boolean?       @map("is_confirmed")
-  status      DebtStatus        
-  createdAt   TimestamptzString        @map("created_at")
-  updatedAt   TimestamptzString        @map("updated_at")
+  id               Int               @id @default(autoincrement())
+  creatorId        String            @map("creator_id")
+  debtorId         String            @map("debtor_id")
+  creditorId       String?           @map("creditor_id")
+  reconciledIntoId Int?              @map("reconciled_into_id")
+  description      String
+  amount           Numeric(12, 2)
 
-  creator User  @relation("DebtCreator", fields: [creatorId], references: [id])
-  debtor  User @relation("DebtDebtor", fields: [debtorId], references: [id])
-  creditor  User? @relation("DebtCreditor", fields: [creditorId], references: [id])
-  reconciledInto Debt? @relation("DebtReconciliation", fields: [reconciledIntoId], references: [id])
+  isSettled        Boolean           @default(false) @map("is_settled")
+  isConfirmed      Boolean?          @map("is_confirmed")
+  status           DebtStatus
+  createdAt        TimestamptzString @map("created_at")
+  updatedAt        TimestamptzString @map("updated_at")
 
-  paymentDetails PaymentDetail[] @relation("PaymentDetailDebt")
-  reconciledFrom Debt[] @relation("DebtReconciliation")
+  creator          User              @relation("DebtCreator", fields: [creatorId], references: [id])
+  debtor           User              @relation("DebtDebtor", fields: [debtorId], references: [id])
+  creditor         User?             @relation("DebtCreditor", fields: [creditorId], references: [id])
+  reconciledInto   Debt?             @relation("DebtReconciliation", fields: [reconciledIntoId], references: [id])
 
+  paymentDetails   PaymentDetail[]   @relation("PaymentDetailDebt")
+  reconciledFrom   Debt[]            @relation("DebtReconciliation")
 
   @@index([creatorId])
   @@index([debtorId])
   @@index([creditorId])
   @@index([reconciledIntoId])
   @@check(expression: sql`amount > 0`, name: "debt_amount_positive")
-  @@check(
-    expression: sql`creditor_id IS NOT NULL OR is_confirmed IS TRUE`,
-    name: "debt_no_creditor_is_confirmed"
-  )
+  @@check(expression: sql`creditor_id IS NOT NULL OR is_confirmed IS TRUE`, name: "debt_no_creditor_is_confirmed")
   @@check(expression: sql`reconciled_into_id IS NULL OR is_settled IS TRUE`, name: "debt_reconciled_is_settled")
   @@check(expression: sql`reconciled_into_id <> id`, name: "debt_not_reconciled_into_itself")
   @@map("debt")
 }
 
-
 model Payment {
-  id          Int            @id @default(autoincrement())
+  id          Int               @id @default(autoincrement())
   amount      Numeric(12, 2)
-  isConfirmed Boolean?       @map("is_confirmed")
-  creatorId   String         @map("creator_id")
-  debtorId    String         @map("debtor_id")
-  creditorId  String?      @map("creditor_id")
-  status      DebtStatus        
-  createdAt   TimestamptzString        @map("created_at")
-  updatedAt   TimestamptzString        @map("updated_at")
+  isConfirmed Boolean?          @map("is_confirmed")
+  creatorId   String            @map("creator_id")
+  debtorId    String            @map("debtor_id")
+  creditorId  String?           @map("creditor_id")
+  status      DebtStatus
+  createdAt   TimestamptzString @map("created_at")
+  updatedAt   TimestamptzString @map("updated_at")
 
-  creator User  @relation("PaymentCreator", fields: [creatorId], references: [id])
-  debtor  User @relation("PaymentDebtor", fields: [debtorId], references: [id])
-  creditor  User? @relation("PaymentCreditor", fields: [creditorId], references: [id])
+  creator     User              @relation("PaymentCreator", fields: [creatorId], references: [id])
+  debtor      User              @relation("PaymentDebtor", fields: [debtorId], references: [id])
+  creditor    User?             @relation("PaymentCreditor", fields: [creditorId], references: [id])
 
-  details PaymentDetail[] @relation("PaymentDetailPayment")
+  details     PaymentDetail[]   @relation("PaymentDetailPayment")
 
   @@index([creatorId])
   @@index([debtorId])
   @@index([creditorId])
-  @@check(expression: sql`amount > 0`, name: "payment_amount_positive")  
-  @@check(
-    expression: sql`creditor_id IS NOT NULL OR is_confirmed IS TRUE`,
-    name: "payment_no_creditor_is_confirmed"
-  )
+  @@check(expression: sql`amount > 0`, name: "payment_amount_positive")
+  @@check(expression: sql`creditor_id IS NOT NULL OR is_confirmed IS TRUE`, name: "payment_no_creditor_is_confirmed")
   @@map("payment")
 }
 
 model PaymentDetail {
-  id          Int            @id @default(autoincrement())
-  paymentId   Int            @map("payment_id")  
-  debtId      Int            @map("debt_id")  
-  amount      Numeric(12, 2)      
+  id        Int            @id @default(autoincrement())
+  paymentId Int            @map("payment_id")
+  debtId    Int            @map("debt_id")
+  amount    Numeric(12, 2)
 
-  payment  Payment  @relation("PaymentDetailPayment", fields: [paymentId], references: [id])
-  debt  Debt  @relation("PaymentDetailDebt", fields: [debtId], references: [id])
+  payment   Payment        @relation("PaymentDetailPayment", fields: [paymentId], references: [id])
+  debt      Debt           @relation("PaymentDetailDebt", fields: [debtId], references: [id])
 
   @@index([paymentId])
   @@index([debtId])
@@ -151,6 +144,29 @@ model PaymentDetail {
   @@check(expression: sql`amount > 0`, name: "payment_detail_amount_positive")
 
   @@map("payment_detail")
+}
+
+model Idempotency {
+  id             Int                @id @default(autoincrement())
+  userId         String             @map("user_id")
+  key            String
+  method         String
+  route          String
+  requestHash    String             @map("request_hash")
+  status         String
+  responseStatus Int?               @map("response_status")
+  responseBody   Json?              @map("response_body")
+  createdAt      TimestamptzString  @default(now()) @map("created_at")
+  completedAt    TimestamptzString? @map("completed_at")
+  expiresAt      TimestamptzString  @map("expires_at")
+
+  user           User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, key])
+  @@index([expiresAt])
+  @@check(expression: sql`status IN ('P', 'C')`, name: "idempotency_status_valid")
+  @@check(expression: sql`status <> 'C' OR response_status IS NOT NULL`, name: "idempotency_completed_has_response")
+  @@map("idempotency")
 }
 
 model ConfirmedPayment {

@@ -15,4 +15,9 @@ export default {
   secret: {
     betterAuth: process.env.BETTER_AUTH_SECRET,
   },
+  idempotency: {
+    keyMaxLength: 255,
+    processingTtlMs: 5 * 60 * 1000,
+    completedTtlMs: 24 * 60 * 60 * 1000,
+  },
 };

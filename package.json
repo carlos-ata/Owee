@@ -61,6 +61,7 @@
     "#auth/*": "./src/modules/auth/*",
     "#debt/*": "./src/modules/debt/*",
     "#balance/*": "./src/modules/balance/*",
-    "#payment/*": "./src/modules/payment/*"
+    "#payment/*": "./src/modules/payment/*",
+    "#idempotency/*": "./src/modules/idempotency/*"
   }
 }

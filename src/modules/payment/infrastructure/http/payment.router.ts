@@ -2,6 +2,7 @@ import { Router } from "express";
 
 import { authenticate } from "#infrastructure/middleware/auth.js";
 import validation from "#infrastructure/middleware/validation.js";
+import { idempotency } from "#infrastructure/middleware/idempotency.js";
 
 import type ExpressPaymentController from "#payment/infrastructure/http/payment.controller.js";
 
@@ -65,6 +66,7 @@ export default function createPaymentRouter(
     "/",
     authenticate,
     validation({ body: paymentCreateSchema }),
+    idempotency,
     controller.createPayment,
   );
 
@@ -72,6 +74,7 @@ export default function createPaymentRouter(
     "/personal",
     authenticate,
     validation({ body: paymentPersonalCreateSchema }),
+    idempotency,
     controller.createPayment,
   );
 
@@ -133,6 +136,7 @@ export default function createPaymentRouter(
     "/unified",
     authenticate,
     validation({ body: paymentUnifiedCreateSchema }),
+    idempotency,
     controller.createUnifiedPayment,
   );
 

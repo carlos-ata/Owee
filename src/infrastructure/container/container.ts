@@ -6,6 +6,7 @@ import type { IAuthRepository } from "#auth/domain/repositories/auth.repository.
 import type { IDebtRepository } from "#debt/domain/repositories/debt.repository.js";
 import type { IBalanceRepository } from "#balance/domain/repositories/balance.repository.js";
 import type { IPaymentRepository } from "#payment/domain/repositories/payment.repository.js";
+import type { IIdempotencyRepository } from "#idempotency/domain/repositories/idempotency.repository.js";
 import type { IUnitOfWork } from "#domain/shared/unit-of-work.js";
 
 import PgSqlUnitOfWork from "#infrastructure/database/pgsql-unit-of-work.js";
@@ -14,6 +15,7 @@ import PgSqlAuthRepository from "#auth/infrastructure/repositories/pgsql-auth.re
 import PgSqlDebtRepository from "#debt/infrastructure/repositories/pgsql-debt.repository.js";
 import PgSqlBalanceRepository from "#balance/infrastructure/repositories/pgsql-balance.repository.js";
 import PgSqlPaymentRepository from "#payment/infrastructure/repositories/pgsql-payment.repository.js";
+import PgSqlIdempotencyRepository from "#idempotency/infrastructure/repositories/pgsql-idempotency.repository.js";
 
 import SignUpEmailUseCase from "#auth/application/use-cases/sign-up-email.use-case.js";
 import SignInEmailUseCase from "#auth/application/use-cases/sign-in-email.use-case.js";
@@ -29,6 +31,8 @@ import PaymentsSummaryGetUseCase from "#payment/application/use-cases/payments-s
 import UnifiedBalanceGetUseCase from "#payment/application/use-cases/unified-balance-get.use-case.js";
 import PaymentCreateUseCase from "#payment/application/use-cases/payment-create.use-case.js";
 import PaymentUnifiedCreateUseCase from "#payment/application/use-cases/payment-unified-create.use-case.js";
+import IdempotencyBeginUseCase from "#idempotency/application/use-cases/idempotency-begin.use-case.js";
+import IdempotencyCompleteUseCase from "#idempotency/application/use-cases/idempotency-complete.use-case.js";
 
 import ExpressAuthController from "#auth/infrastructure/http/auth.controller.js";
 import ExpressDebtController from "#debt/infrastructure/http/debt.controller.js";
@@ -42,6 +46,7 @@ interface Cradle {
   debtRepository: IDebtRepository;
   balanceRepository: IBalanceRepository;
   paymentRepository: IPaymentRepository;
+  idempotencyRepository: IIdempotencyRepository;
   unitOfWork: IUnitOfWork;
 
   signUpEmailUseCase: SignUpEmailUseCase;
@@ -58,6 +63,8 @@ interface Cradle {
   unifiedBalanceGetUseCase: UnifiedBalanceGetUseCase;
   paymentCreateUseCase: PaymentCreateUseCase;
   paymentUnifiedCreateUseCase: PaymentUnifiedCreateUseCase;
+  idempotencyBeginUseCase: IdempotencyBeginUseCase;
+  idempotencyCompleteUseCase: IdempotencyCompleteUseCase;
 
   authController: ExpressAuthController;
   debtController: ExpressDebtController;
@@ -78,6 +85,7 @@ container.register({
   debtRepository: asClass(PgSqlDebtRepository).singleton(),
   balanceRepository: asClass(PgSqlBalanceRepository).singleton(),
   paymentRepository: asClass(PgSqlPaymentRepository).singleton(),
+  idempotencyRepository: asClass(PgSqlIdempotencyRepository).singleton(),
   unitOfWork: asClass(PgSqlUnitOfWork).singleton(),
 
   signUpEmailUseCase: asClass(SignUpEmailUseCase).singleton(),
@@ -100,6 +108,8 @@ container.register({
   paymentUnifiedCreateUseCase: asClass(
     PaymentUnifiedCreateUseCase,
   ).singleton(),
+  idempotencyBeginUseCase: asClass(IdempotencyBeginUseCase).singleton(),
+  idempotencyCompleteUseCase: asClass(IdempotencyCompleteUseCase).singleton(),
 
   authController: asClass(ExpressAuthController).singleton(),
   debtController: asClass(ExpressDebtController).singleton(),
